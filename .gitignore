@@ -1,41 +1,76 @@
-__pycache__/
-*.pyc
-venv/
-.venv/
-target/
+# Environment and secrets
+.env
+.env.*
+*.env
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# IDE and editor state
 .idea/
 .vscode/
 *.iml
+*.swp
+*.swo
+.history/
+
+# Local agent and worktree state
+.claude/
+.codex/
+
+# OS files
 .DS_Store
 Thumbs.db
-.claude/worktrees/
+Desktop.ini
 
-# 环境变量与密钥
-.env
-*.env
-.env.*
-*.env.*
+# Java and Maven
+target/
+*.class
+.mvn/timing.properties
+cp.txt
 
-# uni-app 编译产物
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+venv/
+.venv/
+**/.runtime_deps/
+**/.mem0_home/
+**/mem0_qdrant_db/
+**/wheelhouse/
+
+# Node and uni-app
+node_modules/
 dist/
 unpackage/
+.hbuilderx/
+project.private.config.json
+**/project.private.config.json
 
-# 日志文件
+# Build, test, and runtime output
 *.log
 logs/
-
-# 备份文件
 *.bak
 *.bak1
+*.tmp
+performance_report.html
 
-# Python 离线依赖
-wheelhouse/
-
-# Node 依赖
-node_modules/
-
-# 压测数据/脚本（本地用，不上传）
+# Local data and temporary working files
 Data/
-
-# Maven 临时文件
-cp.txt
+Travel/AI_travel/data/
+**/.taskbook_tmp/
+**/~$*.docx
+**/~$*.xlsx
+**/~$*.pptx

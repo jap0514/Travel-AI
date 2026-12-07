@@ -1,271 +1,155 @@
-# AI Travel - 智能旅游规划平台
+# AI Travel
 
-  ---
+AI Travel 是一个面向毕业设计的智能旅行规划平台，覆盖行程生成、酒店查询与预订、
+用户会话、消息通知和运行监控。Java 服务负责业务与可靠性，Python 服务负责
+LangGraph 多智能体编排、RAG 检索和 AI 推理，uni-app 客户端同时支持微信小程序与 H5。
 
-  ## 目录
+当前研究重点是事件驱动的行程重规划，以及 CP-SAT 硬约束、LLM 候选生成和
+神经符号校验相结合的修复方法。
 
-  - [上手指南](#上手指南)
-  - [项目架构](#项目架构)
-  - [文件目录说明](#文件目录说明)
-  - [部署](#部署)
-  - [使用到的框架](#使用到的框架)
+## 核心能力
 
-  ---
+- 多智能体行程生成：意图识别、研究、规划、评审、优化和结构化解析。
+- 旅行领域 RAG：基于 Qdrant 的景点与旅行知识检索。
+- 业务后端：登录、会话、酒店、订单、支付状态和统计接口。
+- 可靠性能力：限流、熔断、幂等、消息队列、缓存与链路追踪。
+- 动态重规划：识别扰动，限定受影响范围，并按硬约束修复行程。
+- 多端客户端：微信小程序、H5 和 Web 调试页面。
 
-  ## 上手指南
+## 系统架构
 
-  ### 技术栈
+```mermaid
+flowchart LR
+    Client[微信小程序 / H5] --> Java[Java Spring Boot]
+    Java -->|HTTP / SSE| Python[Python FastAPI]
+    Java --> MySQL[(MySQL)]
+    Java --> Redis[(Redis)]
+    Java --> RocketMQ[(RocketMQ)]
+    Java --> ES[(Elasticsearch)]
+    Python --> Redis
+    Python --> Qdrant[(Qdrant)]
+    Python --> Ollama[Ollama / LLM API]
+    Java --> WebSocket[WebSocket]
+    WebSocket --> Client
+```
 
-  | 端 | 技术 | 说明 |
-  |---|------|------|
-  | 后端 | Spring Boot 3.2 + Java 17 | RESTful API 服务 |
-  | AI 服务 | FastAPI + Python 3.10+ | LangGraph 多智能体 |
-  | 前端 | Vue 3 + 微信小程序 | 用户交互界面 |
-  | 存储 | MySQL + Redis + Qdrant | 关系型 + 缓存 + 向量数据库 |
-  | 消息队列 | RocketMQ | 订单超时延迟消息 |
+更完整的组件边界、数据流和部署拓扑见
+[docs/architecture/system-overview.md](docs/architecture/system-overview.md)。
 
-  ### 环境要求
+## 仓库结构
 
-  **后端 (Java)**
-  - JDK 17+
-  - Maven 3.8+
-  - MySQL 8.0+
-  - Redis 6.0+
-  - RocketMQ 4.9+
+```text
+.
+├── Travel/AI_travel/                 # Java 17 + Spring Boot 业务后端
+├── Travel_python/travel_ai_python/   # Python 3.12 + FastAPI AI 服务
+├── travel-mp/travel/                 # uni-app + Vue 3 客户端
+├── 旅游出行/                          # 需求、设计、论文与研究材料
+├── docs/                             # 工程文档
+├── AGENTS.md                         # 项目协作与跨会话约定
+├── CONTRIBUTING.md                   # 开发与提交规范
+└── SECURITY.md                       # 安全与密钥管理规范
+```
 
-  **AI 服务 (Python)**
-  - Python ≥ 3.10
-  - Redis 6.0+
-  - Qdrant（向量数据库）
+## 环境要求
 
-  **前端**
-  - Node.js 16+
-  - 微信开发者工具
+| 组件 | 建议版本 |
+|---|---|
+| JDK | 17 |
+| Maven | 3.9+ |
+| Python | 3.12 |
+| Node.js | 20 LTS |
+| npm | 10+ |
+| Docker | 24+，用于本地基础设施 |
+| MySQL | 8.0+ |
+| Redis | 7.x |
+| RocketMQ | 5.x |
+| Qdrant | 1.13+ |
+| Elasticsearch | 8.13+ |
 
-  ### 安装步骤
+## 本地配置
 
-  ```bash
-  # 1. 克隆项目
-  git clone https://github.com/your-github-name/AI_travel.git
-  cd AI_travel
+仓库只提交 `.env.example`，真实 `.env`、账号、密码和密钥不得进入 Git。
 
-  # ==================== Java 后端 ====================
+```powershell
+Copy-Item Travel/AI_travel/.env.example Travel/AI_travel/.env
+Copy-Item Travel_python/travel_ai_python/.env.example Travel_python/travel_ai_python/.env
+Copy-Item travel-mp/travel/.env.example travel-mp/travel/.env
+```
 
-  # 2. 配置 MySQL 数据库
-  CREATE DATABASE travel_ai DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+配置说明见 [docs/development/configuration.md](docs/development/configuration.md)。
+Java、Python 与 Docker Compose 使用的前端地址和签名密钥必须保持一致。
 
-  # 3. 修改后端配置
-  # 编辑 Travel/AI_travel/travel-all-in-one/src/main/resources/application.yml
-  # 配置 MySQL、Redis、RocketMQ 连接信息
+## 启动基础设施
 
-  # 4. 构建后端
-  cd Travel/AI_travel
-  mvn clean package -DskipTests
+```powershell
+Set-Location Travel/AI_travel
+docker compose --env-file .env up -d mysql redis namesrv broker qdrant elasticsearch
+```
 
-  # 5. 启动后端
-  java -jar travel-all-in-one/target/travel-all-in-one-1.0-SNAPSHOT.jar
-  # 后端地址：http://localhost:9999/doc.html
+按需增加 `kibana`、`prometheus`、`grafana` 等服务。首次启动前应设置
+`MYSQL_ROOT_PASSWORD` 和 `GRAFANA_ADMIN_PASSWORD`。
 
-  # ==================== Python AI 服务 ====================
+## 启动后端
 
-  # 6. 创建虚拟环境
-  cd ../../Travel_python/travel_ai_python
-  python -m venv .venv
-  .venv\Scripts\activate  # Windows
-  # source .venv/bin/activate  # Linux/Mac
+```powershell
+Set-Location Travel/AI_travel
+mvn clean package
+java -jar travel-all-in-one/target/travel-all-in-one-1.0-SNAPSHOT.jar
+```
 
-  # 7. 安装依赖
-  pip install -r requirements.txt
+- API：`http://127.0.0.1:9999`
+- OpenAPI：`http://127.0.0.1:9999/v3/api-docs`
+- 健康检查：`http://127.0.0.1:9999/actuator/health`
 
-  # 8. 配置环境变量
-  # 编辑 .env 文件，配置 AI 模型 API、Redis、Qdrant 连接信息
+## 启动 AI 服务
 
-  # 9. 启动外部服务
-  # Redis
-  redis-server
-  # Qdrant (Docker)
-  docker run -d -p 6333:6333 -p 6334:6333 qdrant/qdrant
+```powershell
+Set-Location Travel_python/travel_ai_python
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python web_app.py
+```
 
-  # 10. 启动 AI 服务
-  python web_app.py
-  # AI 服务地址：http://localhost:8000/docs
+- 服务地址：`http://127.0.0.1:8000`
+- API 文档：`http://127.0.0.1:8000/docs`
 
-  # ==================== 前端小程序 ====================
+## 启动客户端
 
-  # 11. 安装前端依赖
-  cd ../../travel-mp/travel
-  npm install
+```powershell
+Set-Location travel-mp/travel
+npm ci
+npm run dev:h5
+```
 
-  # 12. 开发模式
-  npm run dev
+微信小程序使用 `npm run dev:mp-weixin`，再用微信开发者工具导入该目录。
 
-  # 13. 上传小程序（微信开发者工具）
-  # 导入项目目录：travel-mp/travel
+## 质量门禁
 
-  ---
-  项目架构
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/verify.ps1
+```
 
-  整体架构图
+该脚本执行 Git 差异检查、Java 构建、Python 测试以及 H5/微信小程序构建。可按需使用
+`-SkipJava`、`-SkipPython` 或 `-SkipFrontend`。CI 配置位于
+[.github/workflows/ci.yml](.github/workflows/ci.yml)。
 
-  ┌─────────────────────────────────────────────────────────────────┐
-  │                         用户端                                  │
-  │            微信小程序 / H5 / Web                                │
-  └────────────────────────────┬────────────────────────────────────┘
-                               │ HTTP / WebSocket
-  ┌────────────────────────────▼────────────────────────────────────┐
-  │                      Java 后端 (Spring Boot)                    │
-  │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐        │
-  │  │  接口限流│  │  熔断降级│  │  幂等校验 │  │  链路追踪│        │
-  │  └──────────┘  └──────────┘  └──────────┘  └──────────┘        │
-  │  ┌──────────────────────────────────────────────────────────┐  │
-  │  │                    三级缓存架构                          │   │
-  │  │           Caffeine(本地) → Redis → MySQL                 │   │
-  │  └──────────────────────────────────────────────────────────┘   │
-  └────────────────────────────┬────────────────────────────────────┘
-                               │ HTTP / SSE
-           ┌───────────────────┼───────────────────┐
-           ▼                   ▼                   ▼
-  ┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐
-  │   Python AI     │ │     Redis       │ │    RocketMQ     │
-  │  (FastAPI)      │ │  (会话/缓存)    │ │  (消息队列)      │
-  │                 │ └─────────────────┘ └─────────────────┘
-  │  LangGraph      │
-  │  Multi-Agent    │
-  │                 │ ┌─────────────────┐
-  │  ┌───────────┐  │ │    Qdrant       │
-  │  │ Agent节点 │  │ │  (向量数据库)    │
-  │  │ Intent    │  │ └─────────────────┘
-  │  │ Research  │
-  │  │ Planner   │
-  │  │ Critic    │
-  │  │ Refiner   │
-  │  └───────────┘
-  └─────────────────┘
+## 系统评测
 
-  Java 后端职责
+第一周基线、系统审计、RAG 审计和可复用查询集位于
+[evaluation/README.md](evaluation/README.md)。当前 v0 规划基线报告见
+[evaluation/reports/week1_acceptance.md](evaluation/reports/week1_acceptance.md)。
 
-  - RESTful API 提供
-  - 业务逻辑处理（订单、酒店、会话）
-  - 三级缓存管理
-  - 接口限流、熔断、幂等
-  - RocketMQ 消息发送
-  - 微信登录认证
+可追踪缺陷、根因和解决方案见
+[docs/quality/issue-register.md](docs/quality/issue-register.md)。
 
-  Python AI 服务职责
+## 开发约定
 
-  - LangGraph 多智能体协作
-  - 用户意图识别
-  - 行程规划生成
-  - RAG 知识检索
-  - 外部 API 调用（地图、天气）
+- 从 `main` 创建 `feature/`、`fix/`、`refactor/`、`docs/` 或 `test/` 分支。
+- 提交信息采用 Conventional Commits，例如 `feat(planning): add disruption scope`。
+- 不在业务代码中硬编码环境地址、账号、密码或 API Key。
+- 不提交运行数据库、虚拟环境、依赖目录、构建产物和 IDE 私有配置。
+- 涉及接口、配置或数据库结构变更时，同步更新文档和示例配置。
 
-  ---
-  文件目录说明
-
-  AI_travel/
-  ├── Travel/                        # Java 后端
-  │   ├── AI_travel/
-  │   │   ├── travel-all-in-one/     # 主工程
-  │   │   │   └── src/main/java/com/travel/
-  │   │   │       ├── annotation/     # 自定义注解
-  │   │   │       │   ├── @RateLimiter    # 限流
-  │   │   │       │   ├── @CircuitBreaker # 熔断
-  │   │   │       │   ├── @Idempotent     # 幂等
-  │   │   │       │   └── @ThreeTierCache # 三级缓存
-  │   │   │       ├── aspect/         # AOP 切面
-  │   │   │       ├── config/         # 配置类
-  │   │   │       ├── controller/     # 接口
-  │   │   │       ├── service/        # 业务逻辑
-  │   │   │       ├── entity/         # 实体
-  │   │   │       ├── mapper/         # MyBatis Mapper
-  │   │   │       ├── mq/             # RocketMQ
-  │   │   │       └── util/           # 工具类
-  │   │ 
-  │   │  
-  │   │  
-  │   │  
-  │   │  
-  │   └── pom.xml                    # 父 POM
-  │
-  ├── Travel_python/                  # Python AI 服务
-  │   └── travel_ai_python/
-  │       ├── app/
-  │       │   ├── agents/             # LangGraph Agent 节点
-  │       │   │   ├── Intent_Recognition.py  # 意图识别
-  │       │   │   ├── TaskAnalyzer.py        # 任务分析
-  │       │   │   ├── Researcher.py          # 信息收集
-  │       │   │   ├── Planner.py             # 行程规划
-  │       │   │   ├── Critic.py              # 评审
-  │       │   │   ├── Refiner.py             # 优化
-  │       │   │   └── ParsePlan.py           # 计划解析
-  │       │   ├── config/            # 配置
-  │       │   ├── service/           # 服务层
-  │       │   ├── tools/             # 工具
-  │       │   ├── web/               # API 路由
-  │       │   └── web_app.py         # 入口
-  │       ├── requirements.txt        # 依赖
-  │       └── README.md
-  │
-  └── travel-mp/                      # 前端小程序
-      └── travel/
-          ├── src/                   # 源代码
-          ├── dist/                  # 构建输出
-          ├── package.json
-          └── README.md
-
-  ---
-  部署
-
-  暂无
-
-  ---
-  使用到的框架
-
-  ┌───────────┬─────────────────────────┬───────────────┐
-  │    端     │          框架           │     用途      │
-  ├───────────┼─────────────────────────┼───────────────┤
-  │ Java 后端 │ Spring Boot 3.2         │ Web 框架      │
-  ├───────────┼─────────────────────────┼───────────────┤
-  │           │ MyBatis Plus 3.5.5      │ ORM           │
-  ├───────────┼─────────────────────────┼───────────────┤
-  │           │ Caffeine 3.1.8          │ 本地缓存      │
-  ├───────────┼─────────────────────────┼───────────────┤
-  │           │ Redis + Redisson 3.27.2 │ 分布式缓存/锁 │
-  ├───────────┼─────────────────────────┼───────────────┤
-  │           │ Sentinel 1.8.8          │ 限流熔断      │
-  ├───────────┼─────────────────────────┼───────────────┤
-  │           │ RocketMQ 4.9.11         │ 消息队列      │
-  ├───────────┼─────────────────────────┼───────────────┤
-  │           │ Micrometer + Prometheus │ 监控          │
-  ├───────────┼─────────────────────────┼───────────────┤
-  │ Python AI │ FastAPI                 │ Web 框架      │
-  ├───────────┼─────────────────────────┼───────────────┤
-  │           │ LangGraph               │ 多智能体框架  │
-  ├───────────┼─────────────────────────┼───────────────┤
-  │           │ LangChain               │ LLM 集成      │
-  ├───────────┼─────────────────────────┼───────────────┤
-  │           │ Qdrant                  │ 向量数据库    │
-  ├───────────┼─────────────────────────┼───────────────┤
-  │           │ Redis                   │ 会话存储      │
-  ├───────────┼─────────────────────────┼───────────────┤
-  │ 前端      │ Vue 3                   │ 框架          │
-  ├───────────┼─────────────────────────┼───────────────┤
-  │           │ 微信小程序              │ 端            │
-  └───────────┴─────────────────────────┴───────────────┘
-  Java 后端
-  - Spring Boot (https://spring.io/projects/spring-boot) - Web 框架
-  - MyBatis Plus (https://baomidou.com/) - ORM 框架
-  - Sentinel (https://sentinelguard.io/) - 限流熔断
-  - RocketMQ (https://rocketmq.apache.org/) - 消息队列
-  - Caffeine (https://github.com/ben-manes/caffeine) - 本地缓存
-  - Redisson (https://redisson.org/) - 分布式锁
-
-  Python AI
-  - FastAPI (https://fastapi.tiangolo.com/) - Web 框架
-  - LangGraph (https://langchain-ai.github.io/langgraph/) - 多智能体
-  - LangChain (https://www.langchain.com/) - LLM 应用框架
-  - Qdrant (https://qdrant.tech/) - 向量数据库
-
-  前端
-  - Vue.js (https://vuejs.org/) - 渐进式框架
-  - Vite (https://vitejs.dev/) - 构建工具
+完整要求见 [CONTRIBUTING.md](CONTRIBUTING.md)，安全问题处理见
+[SECURITY.md](SECURITY.md)。

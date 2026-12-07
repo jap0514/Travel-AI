@@ -1,0 +1,76 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  java:
+    name: Java
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Travel/AI_travel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - run: mvn -B -ntp test
+
+  python:
+    name: Python
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Travel_python/travel_ai_python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m compileall -q app web_app.py main.py ../../evaluation
+      - run: python -m pip install pytest
+      - run: python -m pytest -q tests
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: travel-mp/travel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: travel-mp/travel/package-lock.json
+      - run: npm ci
+      - run: npm run build:h5
+      - run: npm run build:mp-weixin
+
+  repository:
+    name: Repository hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reject tracked local artifacts
+        shell: bash
+        run: |
+          if git ls-files | grep -E '(^|/)(\.env|\.runtime_deps|\.mem0_home|mem0_qdrant_db|project\.private\.config\.json)(/|$)'; then
+            echo "Tracked local artifact detected."
+            exit 1
+          fi
+      - run: git diff --check
