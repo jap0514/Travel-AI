@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "run_id": "baseline-20261206-233530",
+  "generated_at": "2026-12-06T23:35:57+08:00",
+  "base_commit": "ce14997166ca590165cb3394f80d8e897cc6f295",
+  "working_tree_dirty": true,
+  "endpoint": "http://127.0.0.1:8000/api/chat",
+  "model": "deepseek-v4-flash",
+  "dataset": {
+    "path": "evaluation\\datasets\\queries_v1.jsonl",
+    "sha256": "45b9c567c56f044b63bcd18723a6ffa99ae7041e539eae74196233576e6cb32e",
+    "group": null,
+    "query_id": "plan-001",
+    "query_count": 1,
+    "repeat": 1,
+    "concurrency": 1,
+    "timeout_seconds": 180.0
+  },
+  "artifacts": {
+    "raw_results": "evaluation\\results\\optimized_plan_smoke_v5.csv"
+  }
+}

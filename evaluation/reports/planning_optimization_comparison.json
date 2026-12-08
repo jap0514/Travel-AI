@@ -1,0 +1,94 @@
+{
+  "before": {
+    "rows": 1,
+    "status_counts": {
+      "success": 1
+    },
+    "success_rate": 1.0,
+    "latency_p50_ms": 223632.17,
+    "latency_p95_ms": 223632.17,
+    "tokens_avg": 129153.0,
+    "tokens_total": 129153,
+    "slowest_nodes": [
+      {
+        "node": "refiner",
+        "p50_ms": 65886.76,
+        "p95_ms": 65886.76,
+        "samples": 1
+      },
+      {
+        "node": "final_optimizer",
+        "p50_ms": 47005.88,
+        "p95_ms": 47005.88,
+        "samples": 1
+      },
+      {
+        "node": "planner",
+        "p50_ms": 46447.99,
+        "p95_ms": 46447.99,
+        "samples": 1
+      },
+      {
+        "node": "researcher",
+        "p50_ms": 26456.78,
+        "p95_ms": 26456.78,
+        "samples": 1
+      },
+      {
+        "node": "parse_plan",
+        "p50_ms": 20666.55,
+        "p95_ms": 20666.55,
+        "samples": 1
+      }
+    ]
+  },
+  "after": {
+    "rows": 1,
+    "status_counts": {
+      "success": 1
+    },
+    "success_rate": 1.0,
+    "latency_p50_ms": 129752.44,
+    "latency_p95_ms": 129752.44,
+    "tokens_avg": 40764.0,
+    "tokens_total": 40764,
+    "slowest_nodes": [
+      {
+        "node": "planner",
+        "p50_ms": 45198.97,
+        "p95_ms": 45198.97,
+        "samples": 1
+      },
+      {
+        "node": "refiner",
+        "p50_ms": 33846.05,
+        "p95_ms": 33846.05,
+        "samples": 1
+      },
+      {
+        "node": "researcher",
+        "p50_ms": 19825.16,
+        "p95_ms": 19825.16,
+        "samples": 1
+      },
+      {
+        "node": "parse_plan",
+        "p50_ms": 14742.57,
+        "p95_ms": 14742.57,
+        "samples": 1
+      },
+      {
+        "node": "critic",
+        "p50_ms": 6171.5,
+        "p95_ms": 7668.55,
+        "samples": 2
+      }
+    ]
+  },
+  "delta": {
+    "success_rate": 0.0,
+    "latency_p50_ms": -93879.73,
+    "latency_p95_ms": -93879.73,
+    "tokens_avg": -88389.0
+  }
+}

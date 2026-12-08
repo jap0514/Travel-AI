@@ -1,0 +1,2 @@
+﻿run_id,query_id,group,repeat_index,started_at,latency_ms,status,http_status,response_type,content_chars,prompt_tokens,completion_tokens,total_tokens,token_usage_by_node_json,node_total_ms,node_timings_json,trace_id,error_type,error_message
+baseline-20261206-230135,plan-001,plan,1,2026-12-06T23:01:35+08:00,240121.77,blocked,,,0,,,,{},,[],,connection_error,timed out

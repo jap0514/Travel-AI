@@ -1,0 +1,2 @@
+﻿run_id,query_id,group,repeat_index,started_at,latency_ms,status,http_status,response_type,content_chars,prompt_tokens,completion_tokens,total_tokens,node_total_ms,node_timings_json,trace_id,error_type,error_message
+baseline-20261206-194624,plan-001,plan,1,2026-12-06T19:46:24+08:00,5022.2,failed,200,,0,,,,,[],,api_error,处理您的请求时出错: Error 10061 connecting to localhost:6379. 由于目标计算机积极拒绝，无法连接。.

@@ -1,0 +1,4 @@
+﻿run_id,query_id,group,repeat_index,started_at,latency_ms,status,http_status,response_type,content_chars,prompt_tokens,completion_tokens,total_tokens,token_usage_by_node_json,node_total_ms,node_timings_json,trace_id,error_type,error_message
+baseline-20261207-221312,plan-001,plan,1,2026-12-07T22:13:12+08:00,31315.92,blocked,200,,0,,,,{},,[],,dependency_error,处理您的请求时出错: Connection error.
+baseline-20261207-221312,plan-002,plan,1,2026-12-07T22:13:44+08:00,16845.6,blocked,200,,0,,,,{},,[],,dependency_error,处理您的请求时出错: Connection error.
+baseline-20261207-221312,plan-003,plan,1,2026-12-07T22:14:01+08:00,16715.47,blocked,200,,0,,,,{},,[],,dependency_error,处理您的请求时出错: Connection error.

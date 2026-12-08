@@ -1,0 +1,68 @@
+# Evaluation
+
+本目录用于保存可复现的系统审计、实验数据、运行日志和报告。第一周只建立最小可复用
+基线，不提前实现后续 RAG 或重规划实验框架。
+
+## 目录
+
+```text
+evaluation/
+├── audit_rag.py                 # Qdrant 与本地知识源审计
+├── audit_system.py              # 服务健康检查和审计报告
+├── datasets/
+│   ├── queries_v1.jsonl         # 30 条 v0 基线查询
+│   └── rag_sample_queries_v1.jsonl
+├── metrics.py                   # P50/P95、分组汇总
+├── reports/
+└── results/
+```
+
+## 查询集
+
+`queries_v1.jsonl` 固定包含：
+
+- `plan` 10 条：单城市、2 到 3 天、不同预算和节奏。
+- `qa` 10 条：旅游事实、交通、季节、路线和预算问题。
+- `edge` 10 条：歧义、不可行预算、天气、老人儿童、饮食限制等边界。
+
+每条记录包含：
+
+- `id`、`group`、`query`
+- `start_date`、`days`
+- `expected`：期望目的地、天数、约束或回答要点。
+- `scoring`：后续人工或 judge 使用的评分说明。
+
+## 命令
+
+```powershell
+cd D:\毕业设计\Travel_python\travel_ai_python
+
+# 校验数据集
+python ..\..\evaluation\runner.py --dataset ..\..\evaluation\datasets\queries_v1.jsonl --validate-only
+
+# 服务健康审计
+python ..\..\evaluation\audit_system.py
+
+# RAG 数据审计
+python ..\..\evaluation\audit_rag.py
+
+# 第一周规划基线与 3 次重复
+python ..\..\evaluation\runner.py --group plan --repeat 3
+
+# 默认对连接类 blocked 结果重试 2 次，并使用指数退避
+python ..\..\evaluation\runner.py --group plan --repeat 3 --retries 2
+
+# 并发探针：5 条规划查询并发执行
+python ..\..\evaluation\runner.py --group plan --limit 5 --concurrency 5
+
+# 汇总基线
+python ..\..\evaluation\metrics.py ..\..\evaluation\results\baseline_v1.csv
+
+# 比较修复前后
+python ..\..\evaluation\compare_baselines.py `
+  --before ..\..\evaluation\results\baseline_v1.csv `
+  --after ..\..\evaluation\results\baseline_v2.csv
+```
+
+所有运行结果应记录日期、服务版本、模型和依赖状态。环境阻塞不能被当作模型失败，
+但必须进入审计报告。

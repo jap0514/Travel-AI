@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "run_id": "baseline-20261206-195438",
+  "generated_at": "2026-12-06T20:10:16+08:00",
+  "base_commit": "ce14997166ca590165cb3394f80d8e897cc6f295",
+  "working_tree_dirty": true,
+  "endpoint": "http://127.0.0.1:8000/api/chat",
+  "model": "deepseek-v4-flash",
+  "dataset": {
+    "path": "evaluation/datasets/queries_v1.jsonl",
+    "sha256": "45b9c567c56f044b63bcd18723a6ffa99ae7041e539eae74196233576e6cb32e",
+    "group": "plan",
+    "query_count": 10,
+    "repeat": 3,
+    "timeout_seconds": 180
+  },
+  "dependency_snapshot": {
+    "java_health": "UP",
+    "mysql": "UP",
+    "redis": "UP",
+    "rocketmq": "UP",
+    "elasticsearch": "UP",
+    "qdrant": "UP",
+    "ollama": "UP"
+  },
+  "artifacts": {
+    "raw_results": "evaluation/results/baseline_v1.csv",
+    "summary": "evaluation/results/baseline_summary.json",
+    "node_timings": "evaluation/results/baseline_timing.csv",
+    "report": "evaluation/reports/baseline_report.md"
+  }
+}

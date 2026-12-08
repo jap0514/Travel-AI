@@ -1,0 +1,2 @@
+﻿run_id,query_id,group,repeat_index,started_at,latency_ms,status,http_status,response_type,content_chars,prompt_tokens,completion_tokens,total_tokens,node_total_ms,node_timings_json,trace_id,error_type,error_message
+baseline-20261206-213553,plan-001,plan,1,2026-12-06T21:35:53+08:00,45816.54,failed,200,,0,,,,,[],,api_error,"Expected response_type=plan, got "

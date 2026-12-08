@@ -340,7 +340,8 @@ Outstanding research work:
   - Recorded the optimization evidence in
     `evaluation/reports/planning_performance_optimization.md` and
     `evaluation/reports/baseline_v2_report.md`.
-- Complete-planning optimization follow-up, in progress at 2026-12-07 02:40:
+- Complete-planning optimization follow-up, initially in progress and completed later
+  on 2026-12-07:
   - The user asked the existing thread to continue, with `ISS-014` focused on reducing
     complete-planning latency, token use, repeated context, and unnecessary loops.
   - Consolidated four parallel Critic LLM calls into one structured review; removed
@@ -356,9 +357,27 @@ Outstanding research work:
   - The first structured-Planner smoke failed because the model provider's JSON mode
     requires the literal word `json` in the prompt. The prompt and evaluation runner's
     error masking were corrected, tests passed again, and service restart plus the next
-    smoke test were still in progress at synchronization time.
-  - No final quality comparison or 30-case rerun is available yet; the latest
-    structured-output path still needs end-to-end verification.
+    smoke test were in progress at the earlier synchronization.
+  - Later three-sample and 30-sample runs superseded that provisional status and
+    validated the structured-output path; manual itinerary-quality scoring remains
+    outstanding.
+- Repository publish follow-up, in progress at 2026-12-08 02:30:
+  - The user requested that the accumulated project work be committed and pushed to the
+    remote repository.
+  - The thread fetched the remote, audited 128 untracked files, checked for files over
+    5 MB, scanned for credentials and private keys, and corrected trailing whitespace
+    that initially failed `git diff --check`.
+  - The changes were split conceptually into three commits: repository baseline,
+    backend/runtime repairs, and evaluation plus graduation-design documents.
+  - The first commit completed locally as `ac7d051 chore(repo): establish engineering
+    baseline`. At synchronization time, `main` was ahead of `origin/main` by one commit,
+    while the remote still pointed to `ce14997`.
+  - The second commit group was staged and the Python service was temporarily stopped
+    to avoid a Mem0 file lock during Git operations. The service restart, remaining
+    commits, and push were still pending.
+  - Caution: the staged runtime `mem0_qdrant_db/collection/travel_memories/storage.sqlite`
+    modification should be reviewed and excluded before committing because generated
+    memory data is not appropriate repository content.
 - Remaining work:
   - Review the working tree and split the changes into focused commits before pushing.
   - Rotate any real credentials that were previously committed; the latest revision no
@@ -367,8 +386,10 @@ Outstanding research work:
     fail-fast secret configuration.
   - Optimize the four-sample Refiner path to bring overall planning P95 below 60
     seconds without lowering the 78-point quality acceptance threshold.
-  - Finish the structured-Planner smoke test, verify output quality and runtime after
-    the JSON-mode prompt fix, then rerun the controlled baseline.
+  - Complete manual itinerary-quality scoring for the formal baseline and compare it
+    with the automated Critic threshold.
+  - Finish the three focused commits, verify the staged runtime data is excluded, push
+    `main`, and restart any service stopped for the commit operation.
   - Continue RAG metadata enrichment and preserve the issue register as the single
     source of truth for defects and verification evidence.
 
@@ -429,6 +450,17 @@ Outstanding research work:
     active, so its verified workflow changes, performance findings, latest failure,
     tests, and unresolved retest were added to the existing entry.
   - No application source files were modified by this synchronization.
+- Sixth synchronization run, 2026-12-08 02:30 Asia/Shanghai:
+  - Fully reread `AGENTS.md` and the automation memory, then inspected Git history,
+    index state, working tree, and the remote divergence before editing.
+  - Enumerated active and archived threads. No new project thread appeared and no
+    archived project thread was present.
+  - Sessions 1-4 were unchanged. Session 5 remained active with new completed baseline
+    evidence and an in-progress repository commit/push workflow.
+  - Updated Session 5 in place to mark the structured-Planner work as completed by the
+    later baselines and to record the current local-ahead/remote-unchanged state,
+    staged runtime database caution, and pending push/service restart.
+  - No application source files were modified by this synchronization.
 - Remaining work:
   - Continue the daily synchronization in this thread and archive only new or
     materially changed project-session facts.
@@ -455,7 +487,7 @@ The daily update must:
 
 Use Asia/Shanghai time for dates and schedules.
 
-Last session synchronization: 2026-12-07 02:40 Asia/Shanghai
+Last session synchronization: 2026-12-08 02:30 Asia/Shanghai
 
 ## Daily Automation
 
@@ -480,4 +512,4 @@ Run target: heartbeat in thread
 The scheduled job must run in the existing thread. It must not create a separate task
 or conversation for each run.
 
-Last automation run: 2026-12-07 02:40 Asia/Shanghai
+Last automation run: 2026-12-08 02:30 Asia/Shanghai

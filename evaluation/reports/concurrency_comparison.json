@@ -1,0 +1,83 @@
+{
+  "before": {
+    "rows": 5,
+    "status_counts": {
+      "failed": 2,
+      "success": 3
+    },
+    "success_rate": 0.6,
+    "latency_p50_ms": 37287.24,
+    "latency_p95_ms": 50625.14,
+    "tokens_avg": 10875.33,
+    "tokens_total": 32626,
+    "slowest_nodes": [
+      {
+        "node": "researcher",
+        "p50_ms": 34212.24,
+        "p95_ms": 47523.08,
+        "samples": 3
+      },
+      {
+        "node": "task_analyzer",
+        "p50_ms": 1780.53,
+        "p95_ms": 1781.65,
+        "samples": 3
+      },
+      {
+        "node": "Intent_Recognition",
+        "p50_ms": 768.01,
+        "p95_ms": 770.08,
+        "samples": 3
+      },
+      {
+        "node": "supervisor",
+        "p50_ms": 14.81,
+        "p95_ms": 42.41,
+        "samples": 9
+      }
+    ]
+  },
+  "after": {
+    "rows": 5,
+    "status_counts": {
+      "success": 5
+    },
+    "success_rate": 1.0,
+    "latency_p50_ms": 46025.02,
+    "latency_p95_ms": 55368.94,
+    "tokens_avg": 14280.4,
+    "tokens_total": 71402,
+    "slowest_nodes": [
+      {
+        "node": "researcher",
+        "p50_ms": 40019.17,
+        "p95_ms": 46275.82,
+        "samples": 5
+      },
+      {
+        "node": "Intent_Recognition",
+        "p50_ms": 1243.2,
+        "p95_ms": 1538.79,
+        "samples": 5
+      },
+      {
+        "node": "task_analyzer",
+        "p50_ms": 1090.4,
+        "p95_ms": 6881.05,
+        "samples": 5
+      },
+      {
+        "node": "supervisor",
+        "p50_ms": 53.8,
+        "p95_ms": 5825.68,
+        "samples": 15
+      }
+    ]
+  },
+  "delta": {
+    "success_rate": 0.4,
+    "latency_p50_ms": 8737.78,
+    "latency_p95_ms": 4743.8,
+    "tokens_avg": 3405.07
+  }
+}
