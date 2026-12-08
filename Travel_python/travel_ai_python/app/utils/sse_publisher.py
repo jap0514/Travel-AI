@@ -63,12 +63,21 @@ class SSEmitter:
             "display": node_display_name
         }))
 
-    def emit_node_finished(self, trace_id: str, node_name: str, node_display_name: str):
+    def emit_node_finished(
+        self,
+        trace_id: str,
+        node_name: str,
+        node_display_name: str,
+        duration_ms: float | None = None,
+    ):
         """节点执行完成（可在同步上下文中调用）"""
-        self._schedule_async(self.push(trace_id, "node_finished", {
+        data = {
             "node": node_name,
             "display": node_display_name
-        }))
+        }
+        if duration_ms is not None:
+            data["duration_ms"] = duration_ms
+        self._schedule_async(self.push(trace_id, "node_finished", data))
 
     def emit_agent_complete(self, trace_id: str, result: Dict[str, Any]):
         """Agent 执行完成（可在同步上下文中调用）"""

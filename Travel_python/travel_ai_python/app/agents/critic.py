@@ -6,12 +6,12 @@ Critic 节点 - 4个专家并行评审行程草案
 评分：每个专家 0-100 分
 决策：加权总分 < 85 则进入 refiner 优化
 """
-import asyncio
 from langchain_core.messages import HumanMessage
 from pydantic import BaseModel, Field
 from app.agents.base import llm
 from app.agents.state import AgentState
 from app.config.logger import logger
+from app.config.settings import settings
 
 
 # ============================
@@ -39,6 +39,14 @@ class DiversityScore(BaseModel):
     """多样性专家评分"""
     score: float = Field(..., description="景点多样性评分，0-100分")
     feedback: str = Field(..., description="具体改进建议，100字以内")
+
+
+class CriticReview(BaseModel):
+    """Single structured review containing all four expert scores."""
+    feasibility: FeasibilityScore
+    budget: BudgetScore
+    pace: PaceScore
+    diversity: DiversityScore
 
 
 # ============================
@@ -171,38 +179,35 @@ async def critic_node(state: AgentState):
 - 核心诉求：{getattr(task, 'user_query', '')}
 """
 
-    # 并行调用4个专家
-    async def call_expert(prompt: str, output_model):
-        structured_llm = llm.with_structured_output(output_model, method="json_mode")
-        try:
-            result = await structured_llm.ainvoke([HumanMessage(content=prompt)])
-            return result
-        except Exception as e:
-            logger.warning(f"[Critic] 专家调用失败: {e}")
-            return output_model(score=60, feedback="模型输出错误")
+    review_prompt = (
+        base_context
+        + FEASIBILITY_EXPERT
+        + BUDGET_EXPERT
+        + PACE_EXPERT
+        + DIVERSITY_EXPERT
+        + """
 
-    # 4个专家并行执行
-    feasibility_task = call_expert(
-        base_context + FEASIBILITY_EXPERT + "\n\n## 输出要求\n只输出JSON对象",
-        FeasibilityScore
+## 合并输出要求
+只输出一个 JSON 对象，字段必须是 feasibility、budget、pace、diversity。
+每个字段都包含 score 和 feedback。不要输出其他文字。
+"""
     )
-    budget_task = call_expert(
-        base_context + BUDGET_EXPERT + "\n\n## 输出要求\n只输出JSON对象",
-        BudgetScore
-    )
-    pace_task = call_expert(
-        base_context + PACE_EXPERT + "\n\n## 输出要求\n只输出JSON对象",
-        PaceScore
-    )
-    diversity_task = call_expert(
-        base_context + DIVERSITY_EXPERT + "\n\n## 输出要求\n只输出JSON对象",
-        DiversityScore
-    )
+    structured_llm = llm.with_structured_output(CriticReview, method="json_mode")
+    try:
+        review = await structured_llm.ainvoke([HumanMessage(content=review_prompt)])
+    except Exception as exc:
+        logger.warning(f"[Critic] 合并评审失败: {exc}")
+        review = CriticReview(
+            feasibility=FeasibilityScore(score=60, feedback="模型输出错误"),
+            budget=BudgetScore(score=60, feedback="模型输出错误"),
+            pace=PaceScore(score=60, feedback="模型输出错误"),
+            diversity=DiversityScore(score=60, feedback="模型输出错误"),
+        )
 
-    # 等待所有专家完成
-    feasibility, budget, pace, diversity = await asyncio.gather(
-        feasibility_task, budget_task, pace_task, diversity_task
-    )
+    feasibility = review.feasibility
+    budget = review.budget
+    pace = review.pace
+    diversity = review.diversity
 
     # 加权总分：可行性40%、预算20%、节奏20%、多样性20%
     overall_score = round(
@@ -215,8 +220,8 @@ async def critic_node(state: AgentState):
 
     # 决定下一步
     max_iter = state.get("max_iterations", 3)
-    if overall_score >= 85 or iteration >= max_iter - 1:
-        next_node = "final_optimizer"
+    if overall_score >= settings.CRITIC_ACCEPT_SCORE or iteration >= max_iter - 1:
+        next_node = "supervisor" if state.get("parsed_plan") else "parse_plan"
     else:
         next_node = "refiner"
 
@@ -239,10 +244,14 @@ async def critic_node(state: AgentState):
 
     logger.info(f"[Critic] 第{iteration}次评审完成 | 总分: {overall_score} | 下一步: {next_node}")
 
-    return {
+    result = {
         "critiques": new_critiques,
         "scores": new_scores,
         "draft_plan": draft,
         "iteration": iteration + 1,
         "next": next_node,
     }
+    if next_node in {"supervisor", "parse_plan"}:
+        result["final_plan"] = draft
+        result["should_end"] = True
+    return result

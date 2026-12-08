@@ -9,7 +9,7 @@
             <result property="sessionId" column="session_id" jdbcType="BIGINT"/>
             <result property="userId" column="user_id" jdbcType="BIGINT"/>
             <result property="role" column="role" jdbcType="OTHER"/>
-            <result property="content" column="content" jdbcType="VARCHAR"/>
+            <result property="content" column="content" jdbcType="LONGVARCHAR"/>
             <result property="planJson" column="plan_json" jdbcType="OTHER"/>
             <result property="createTime" column="create_time" jdbcType="TIMESTAMP"/>
     </resultMap>

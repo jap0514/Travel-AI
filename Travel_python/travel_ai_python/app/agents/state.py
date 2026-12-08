@@ -36,3 +36,4 @@ class AgentState(TypedDict):
     interaction: Optional[dict]  # 交互状态（type/status/hotels/chosen/alternatives/alarm_set/message）
     needs_replan: Optional[bool]  # 是否需要重新规划
     booking_status: Optional[str]  # 预定状态（confirmed/skipped/pending）
+    skip_hotel_interaction: Optional[bool]

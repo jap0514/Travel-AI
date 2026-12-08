@@ -63,7 +63,6 @@ def final_optimizer_node(state: AgentState):
     - 最终版行程
     """
     draft = state.get("draft_plan", "")
-    critiques = "\n\n".join(state.get("critiques", []))
     scores = state.get("scores", [])
     task = state.get("task")
 
@@ -83,9 +82,6 @@ def final_optimizer_node(state: AgentState):
 
 ## 当前最佳草案
 {draft}
-
-## 历史评审意见（已基本解决，可忽略）
-{critiques}
 
 ## 最高评审分数
 {best_score}/100

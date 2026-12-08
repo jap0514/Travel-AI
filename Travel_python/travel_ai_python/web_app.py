@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.web.api import router as api_router
+from app.web.health_api import router as health_router
 from app.web.route_api import router as route_api_router
 from app.config.logger import logger
 
@@ -40,6 +41,8 @@ app.add_middleware(
 # ========== 注册 API 路由 ==========
 app.include_router(api_router)
 app.include_router(route_api_router)
+app.include_router(health_router)
+
 
 # ========== 挂载静态文件（前端页面） ==========
 app.mount(

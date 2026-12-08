@@ -18,7 +18,7 @@ from typing import Dict, Any, List, Optional
 import uuid
 from app.config.logger import logger
 
-QDRANT_HOST = os.getenv("QDRANT_HOST", "192.168.71.140")
+QDRANT_HOST = os.getenv("QDRANT_HOST", "localhost")
 QDRANT_PORT = int(os.getenv("QDRANT_PORT", 6333))
 EMBEDDING_MODEL = os.getenv("RAG_EMBEDDING_MODEL", "paraphrase-multilingual-MiniLM-L12-v2")
 

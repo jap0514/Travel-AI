@@ -90,10 +90,10 @@ sentence_transformers==5.5.1
 
 ## 环境配置
 
-### 1. 克隆项目
+### 1. 进入项目目录
 
 ```bash
-cd D:\毕业设计\Travel_python\travel_ai_python
+cd Travel_python/travel_ai_python
 ```
 
 ### 2. 创建虚拟环境
@@ -116,7 +116,11 @@ pip install -r requirements.txt
 
 ### 4. 配置环境变量
 
-复制 `.env.example` 为 `.env`（如果存在），或直接编辑 `.env` 文件：
+```powershell
+Copy-Item .env.example .env
+```
+
+编辑本机 `.env` 文件，不要提交真实配置：
 
 ```bash
 # AI 模型配置（必填）
@@ -146,7 +150,7 @@ XINZHI_WEATHER_API_KEY=your-xinzhi-api-key
 redis-server
 
 # Qdrant（Docker）
-docker run -p 6333:6333 -p 6334:6333 qdrant/qdrant
+docker run -p 6333:6333 -p 6334:6334 qdrant/qdrant
 ```
 
 ## 启动服务
@@ -209,8 +213,8 @@ travel_ai_python/
 │   │   ├── api.py           # API 路由
 │   │   ├── route_api.py     # 地图路线 API
 │   │   └── static/          # 前端静态文件
-│   └── web_app.py           # 应用入口
-├── .env                     # 环境变量配置
+├── web_app.py               # 应用入口
+├── .env.example             # 环境变量模板
 ├── requirements.txt         # Python 依赖
 └── README.md                # 本文件
 ```

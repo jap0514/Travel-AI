@@ -1,22 +1,24 @@
 server:
-  port: 9999
+  port: ${SERVER_PORT:9999}
 
 spring:
+  config:
+    import: optional:file:./.env[.properties]
   profiles:
-    active: dev
+    active: ${SPRING_PROFILES_ACTIVE:dev}
   application:
     name: travel-java  # 应用名称，用于链路追踪
   # 数据库
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://192.168.71.140:3306/travel_ai?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
-    username: root
-    password: root
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DB:travel_ai}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD}
   # Redis
   data:
     redis:
-      host: 192.168.71.140
-      port: 6379
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
       timeout: 3000ms
       lettuce:
         pool:
@@ -36,7 +38,7 @@ spring:
 # 详细字段说明见 ElasticsearchProperties.java
 elasticsearch:
   # ES 服务地址：单节点用单 URL，集群用逗号分隔多个 URL
-  uris: http://localhost:9200
+  uris: ${ELASTICSEARCH_URIS:http://localhost:9200}
   # TCP 连接建立超时（建立三次握手的等待时间）
   connection-timeout: 5s
   # Socket 读写超时（请求发出后等待响应的最长时间，bulk 批量操作建议调大到 60s+）
@@ -66,7 +68,7 @@ management:
         http.server.requests: 0.5,0.90,0.95,0.99  # p50, p90, p95, p99
 
 rocketmq:
-  name-server: 192.168.71.140:9876
+  name-server: ${ROCKETMQ_NAMESRV:localhost}:${ROCKETMQ_PORT:9876}
   producer:
     group: travel-content-producer-group  # 内容生产者组
     send-message-timeout: 3000
@@ -79,16 +81,6 @@ rocketmq:
     consume-thread-min: 1
     consume-thread-max: 5
 
-
-#  # RabbitMQ
-#  rabbitmq:
-#    host: 192.168.71.140
-#    port: 5672
-#    username: admin
-#    password: 123456
-#    virtual-host: /
-#    publisher-confirm-type: correlated   # 确认消息是否到达了交换器（Exchange）
-#    publisher-returns: true             # 确认消息从交换器路由到队列的过程是否成功。
 
 # MyBatis Plus
 mybatis-plus:
@@ -106,17 +98,19 @@ knife4j:
 
 jwt:
   # 密钥（至少32位，建议使用 base64 编码后的字符串）
-  secret: bXlTZWNyZXRLZXlGb3JKV1RIUzI1NklzU2FmZUFuZExvbmdFbm91Z2g=
+  secret: ${JWT_SECRET}
   expiration: 3600000  # 过期时间（毫秒）
 
 
 # 微信小程序配置
 wechat:
-  appid: ${WECHAT_APPID:wx0a6881820a88f45b}
-  secret: ${WECHAT_SECRET:18c8ae69fef5f5210167063305ff3527}
+  appid: ${WECHAT_APPID}
+  secret: ${WECHAT_SECRET}
 
 # 自定义配置
 travel:
+  chat:
+    max-content-length: ${CHAT_CONTENT_MAX_LENGTH:1000000}
   mq:
     content-topic: travel-content-exchange  # 对话内容提交  Topic
     task-topic: travel-task-exchange  # 任务结果 Topic
@@ -125,12 +119,12 @@ travel:
     task-tag: task-exchange
     result-tag: result-exchange
   security:
-    sign-secret: ${SIGN_SECRET:defaultSecret123456}  # MQ消息签名密钥
-  python-api-url: http://localhost:8000/api  # Python FastAPI 服务地址
+    sign-secret: ${SIGN_SECRET}  # MQ消息签名密钥
+  python-api-url: ${PYTHON_API_URL:http://localhost:8000/api}  # Python FastAPI 服务地址
   signature:
     # Java调用Python时使用的密钥（需与Python端一致）
-    secret-key-java: ${SIGN_KEY_JAVA:travel-java-secret-key-2026}
+    secret-key-java: ${SIGN_KEY_JAVA}
     # Python回调Java时使用的密钥（需与Python端一致）
-    secret-key-python: ${SIGN_KEY_PYTHON:travel-python-secret-key-2026}
+    secret-key-python: ${SIGN_KEY_PYTHON}
   # Python 处理完后回调 Java 的地址（开发期同机；Docker 部署时改为容器名 http://java-app:9999）
   java-callback-base-url: ${JAVA_CALLBACK_BASE_URL:http://localhost:9999}

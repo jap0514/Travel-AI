@@ -59,8 +59,9 @@ TOOLS_DESCRIPTION = """
 ### 外部 API
 7. search_weather(city, date=None)
    - 查询天气预报
-8. search_hotels(city, checkin, checkout, budget)
-   - 查询酒店推荐
+8. hotel_search(city, keyword=None, min_star=None, min_price=None,
+   max_price=None, facilities=None)
+   - 查询酒店推荐并返回结构化的酒店、星级和价格
 9. search_flights(departure, destination, date)
    - 查询航班信息
 """

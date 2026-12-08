@@ -3,6 +3,9 @@
  * 用于接收后端推送的 AI 消息
  */
 
+const DEFAULT_WS_BASE_URL = 'ws://127.0.0.1:9999'
+const WS_BASE_URL = (import.meta.env.VITE_WS_BASE_URL || DEFAULT_WS_BASE_URL).replace(/\/$/, '')
+
 class WebSocketManager {
   constructor() {
     this.socket = null
@@ -24,7 +27,7 @@ class WebSocketManager {
     }
 
     this.userId = userId
-    const url = `ws://10.63.45.65:9999/ws/message?userId=${userId}`
+    const url = `${WS_BASE_URL}/ws/message?userId=${userId}`
 
     console.log('正在连接 WebSocket:', url)
 

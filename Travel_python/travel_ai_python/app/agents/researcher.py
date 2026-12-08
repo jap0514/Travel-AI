@@ -6,12 +6,12 @@ Researcher 节点 - 收集旅行相关信息
 输入：用户任务（目的地、天数、预算、节奏）
 输出：研究报告（景点、交通、美食、天气等）
 """
-from langchain_core.messages import SystemMessage
 from app.agents.base import llm, get_tools, get_mcp_semaphore
 from langchain.agents import create_agent
 from app.utils.redis_client import get_user_profile
 from app.config.logger import logger
 import json
+import httpx
 from app.config.settings import settings
 
 
@@ -119,9 +119,6 @@ async def researcher_node(state):
     输出：research_results（研究报告）+ hotels（酒店列表）+ has_hotel_rooms
           若有酒店且有房：设置 interaction.status=waiting_user_hotel，等待用户选择
     """
-    import requests
-    from app.config.settings import settings
-
     task = state["task"]
     user_id = state.get("user_id", 0)
     tools = await get_tools()
@@ -167,7 +164,8 @@ async def researcher_node(state):
 {OUTPUT_FORMAT}
 
 ## 输出
-请基于用户任务进行全面研究，使用工具收集真实信息，输出实用研究报告（不包含酒店）。"""
+请基于用户任务进行全面研究，使用工具收集真实信息，输出实用研究报告（不包含酒店）。
+报告控制在 1200-1800 个中文字符，使用紧凑要点，不重复背景介绍。"""
 
     logger.info(f"[Researcher] 开始研究 {destination}，日期: {start_date}~{checkout}")
 
@@ -179,7 +177,7 @@ async def researcher_node(state):
     )
 
     # 使用信号量限制 MCP 工具并发调用
-    mcp_semaphore = get_mcp_semaphore()
+    mcp_semaphore = get_mcp_semaphore(state.get("session_id", 0))
     async with mcp_semaphore:
         result = await agent.ainvoke({
             "messages": state["messages"][-1:]
@@ -189,7 +187,10 @@ async def researcher_node(state):
     all_messages = state["messages"] + result["messages"]
 
     # ==================== 直接调用 Java 接口查询有空房的酒店 ====================
-    hotels, has_hotel_rooms = _query_empty_rooms(destination, start_date, days)
+    if state.get("skip_hotel_interaction"):
+        hotels, has_hotel_rooms = [], False
+    else:
+        hotels, has_hotel_rooms = await _query_empty_rooms(destination, start_date, days)
 
     logger.info(f"[Researcher] 研究完成 | 酒店数量: {len(hotels)} | 有空房: {has_hotel_rooms}")
 
@@ -200,8 +201,10 @@ async def researcher_node(state):
         "has_hotel_rooms": has_hotel_rooms,
     }
 
+    if state.get("skip_hotel_interaction"):
+        logger.info("[Researcher] 评测模式：跳过酒店选择交互并继续生成行程")
     # 若有酒店且有房，设置交互状态，等待用户选择
-    if hotels and has_hotel_rooms:
+    elif hotels and has_hotel_rooms:
         from app.agents.user_interaction_node import handle_hotel_selection
         interaction_update = handle_hotel_selection(
             state=state,
@@ -223,13 +226,12 @@ async def researcher_node(state):
     return return_dict
 
 
-def _query_empty_rooms(city: str, start_date: str, days: int) -> tuple:
+async def _query_empty_rooms(city: str, start_date: str, days: int) -> tuple:
     """
     直接调用 Java HTTP 接口查询有空房的酒店
     GET /hotel/hotelInfo/selectEmptyRoom?city=&startDate=&days=
     返回: (hotels: list, has_hotel_rooms: bool)
     """
-    import requests
     if not city or not start_date:
         return [], False
 
@@ -242,12 +244,10 @@ def _query_empty_rooms(city: str, start_date: str, days: int) -> tuple:
             "startDate": start_datetime,
             "days": days,
         }
-        response = requests.get(url, params=params, timeout=10)
-        if response.status_code != 200:
-            logger.warning(f"[Researcher] selectEmptyRoom 接口异常: status={response.status_code}")
-            return [], False
-
-        result = response.json()
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.get(url, params=params)
+            response.raise_for_status()
+            result = response.json()
         # 适配 Result<?> 包装格式：{"code":200,"data":[...]}
         data_list = []
         if isinstance(result, dict):
@@ -277,10 +277,23 @@ def _query_empty_rooms(city: str, start_date: str, days: int) -> tuple:
                 })
 
         logger.info(f"[Researcher] 查询到 {len(hotels)} 个有空房的酒店")
+        # 截断：selectEmptyRoom 不接 size 参数，会返回城市里所有有空房的酒店。
+        # 1 万条数据时 LLM 上下文会爆，AI 回复会撑爆 chat_message.content 列。
+        # 业务上给用户看 3 个候选项也够了，多了选择困难。
+        MAX_HOTELS_FOR_LLM = 3
+        original_count = len(hotels)
+        hotels = hotels[:MAX_HOTELS_FOR_LLM]
+        logger.info(f"[Researcher] 查询到 {original_count} 个有空房的酒店 → 截断保留 {len(hotels)} 条给 LLM")
         return hotels, has_hotel_rooms
 
-    except requests.exceptions.Timeout:
+    except httpx.TimeoutException:
         logger.warning("[Researcher] selectEmptyRoom 接口超时")
+        return [], False
+    except httpx.HTTPStatusError as e:
+        logger.warning(f"[Researcher] selectEmptyRoom 接口异常: status={e.response.status_code}")
+        return [], False
+    except httpx.HTTPError as e:
+        logger.warning(f"[Researcher] selectEmptyRoom 网络调用失败: {e}")
         return [], False
     except Exception as e:
         logger.warning(f"[Researcher] selectEmptyRoom 接口调用失败: {e}")

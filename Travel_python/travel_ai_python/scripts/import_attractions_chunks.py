@@ -4,16 +4,18 @@
 """
 import json
 import math
+import os
 import zlib
+from pathlib import Path
 from sentence_transformers import SentenceTransformer
 from qdrant_client import QdrantClient
 from qdrant_client.models import VectorParams, Distance, PointStruct, SparseVector, SparseIndexParams, SparseVectorParams
 
 # ---------- 配置 ----------
-QDRANT_HOST = "192.168.71.140"
-QDRANT_PORT = 6333
-EMBEDDING_MODEL = "paraphrase-multilingual-MiniLM-L12-v2"
-JSON_PATH = r"D:\毕业设计\Travel_python\travel_ai_python\scripts\data\attractions_chunks.json"
+QDRANT_HOST = os.getenv("QDRANT_HOST", "localhost")
+QDRANT_PORT = int(os.getenv("QDRANT_PORT", "6333"))
+EMBEDDING_MODEL = os.getenv("RAG_EMBEDDING_MODEL", "paraphrase-multilingual-MiniLM-L12-v2")
+JSON_PATH = Path(__file__).resolve().parent / "data" / "attractions_chunks.json"
 COLLECTION_NAME = "attractions"
 
 # 初始化

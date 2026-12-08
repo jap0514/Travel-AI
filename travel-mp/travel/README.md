@@ -1,75 +1,60 @@
-# AI 旅行规划小程序
+# Travel Client
 
-基于 uni-app + Vue3 开发的微信小程序前端
+基于 uni-app、Vue 3 和 Vite 的微信小程序与 H5 客户端。
 
-## 页面结构
+## 功能
 
-```
-pages/
-├── index/          # 首页
-├── login/          # 登录页
-├── chat/           # AI 对话页
-├── hotel/
-│   ├── list.vue    # 酒店列表
-│   └── detail.vue  # 酒店详情
-├── order/
-│   ├── list.vue    # 订单列表
-│   └── detail.vue  # 订单详情
-└── my/             # 个人中心
+- 微信登录和本地登录态。
+- AI 对话、SSE 流式消息与 WebSocket 通知。
+- 行程列表和行程详情。
+- 酒店搜索、房型、订单、支付状态和个人中心。
+- 热门目的地和用户统计展示。
 
-src/
-├── api/
-│   └── request.js  # API 请求封装
-└── utils/
-    └── index.js    # 工具函数
+## 环境配置
+
+```powershell
+Copy-Item .env.example .env
+npm ci
 ```
 
-## 功能页面
+`.env` 示例：
 
-| 页面 | 说明 | 对应后端 API |
-|------|------|-------------|
-| 首页 | 轮播图、热门目的地、功能入口 | `/statistics/destinations` |
-| 登录 | 微信授权登录 | `/login` |
-| AI 对话 | 与 AI 对话生成行程规划 | `/message/sendMessage`, `/session/*` |
-| 酒店列表 | 城市选择、酒店搜索 | `/hotel/hotelInfo/getHotelByCity` |
-| 酒店详情 | 房型列表、预订 | `/hotel/hotelInfo/getHotelRoomType` |
-| 订单列表 | 订单管理、状态筛选 | `/hotel/order/list` |
-| 订单详情 | 订单信息、支付/取消 | `/hotel/order/{orderNo}` |
-| 个人中心 | 用户信息、统计 | `/statistics/user/{userId}/destinations` |
+```dotenv
+VITE_API_BASE_URL=http://127.0.0.1:9999
+VITE_WS_BASE_URL=ws://127.0.0.1:9999
+```
 
-## 待做
+H5 本地开发可使用 `127.0.0.1`。真机调试需要改为开发机局域网地址，并在微信公众平台
+配置合法请求域名。不要提交 `.env` 或 `project.private.config.json`。
 
-1. **静态资源**: 需要在 `static/images/` 添加以下图片
-   - `banner1.jpg`, `banner2.jpg`, `banner3.jpg` - 首页轮播图
-   - `dest-*.jpg` - 目的地图片
-   - `hotel*.jpg`, `room*.jpg` - 酒店/房间图片
-   - `tabbar/*.png` - 底部导航图标
-   - `ic-*.png`, `menu-*.png` - 功能图标
+## 开发命令
 
-2. **业务逻辑**: 所有 `TODO` 注释处需要对接真实 API
-
-3. **配置文件**: 修改 `src/api/request.js` 中的 `BASE_URL` 为实际后端地址
-
-## 运行项目
-
-```bash
-# 安装依赖
-npm install
-
-# 运行微信小程序
-npm run dev:mp-weixin
-
-# 或者 H5 预览
+```powershell
 npm run dev:h5
+npm run dev:mp-weixin
+npm run build:h5
+npm run build:mp-weixin
 ```
 
-## 技术栈
+微信小程序构建完成后，使用微信开发者工具导入当前目录。
 
-- **框架**: uni-app + Vue3
-- **样式**: SCSS
-- **请求**: uni.request
-- **状态管理**: uni.getStorageSync / localStorage
+## 目录
 
-## 后端对接
+```text
+src/
+├── api/          # HTTP 请求与接口封装
+├── pages/        # 页面
+├── static/       # 图片与图标
+├── utils/        # 请求、WebSocket 等通用能力
+├── App.vue
+├── main.js
+├── manifest.json
+└── pages.json
+```
 
-后端运行在 `http://localhost:8080`，需要配置合法域名到微信公众平台。
+## 后端约定
+
+- Java API 默认监听 `9999`。
+- 业务响应按 `code`、`message`、`data` 结构处理。
+- 鉴权 Token 通过 `Authorization: Bearer <token>` 发送。
+- 配置变更必须同步更新 `.env.example` 和根目录配置文档。

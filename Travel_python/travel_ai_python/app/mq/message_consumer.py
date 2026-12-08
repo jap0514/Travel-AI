@@ -97,8 +97,7 @@ class MessageConsumer:
     def start(self):
         self.result_producer.start()
 
-        # 重要：这里的 settings.NAMESRV_ADDR 必须映射到虚拟机的 8081 端口
-        # 例如: "192.168.71.140:8081"
+        # 通过 ROCKETMQ_NAMESRV 配置 NameServer 地址
         config = ClientConfiguration(
             endpoints=settings.NAMESRV_ADDR,
             credentials=Credentials()

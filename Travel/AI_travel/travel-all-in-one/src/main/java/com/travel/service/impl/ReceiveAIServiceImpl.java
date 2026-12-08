@@ -21,6 +21,7 @@ import com.travel.service.ReceiveAIService;
 import com.travel.util.RedisUtil;
 import com.travel.util.SignatureUtil;
 import com.travel.util.TraceIdUtil;
+import com.travel.util.ChatContentLimiter;
 import com.travel.vo.ChatMessageVO;
 import com.travel.websocket.MessageWebSocketHandler;
 import lombok.extern.slf4j.Slf4j;
@@ -56,6 +57,9 @@ public class ReceiveAIServiceImpl implements ReceiveAIService {
 
     @Value("${travel.java-callback-base-url}")
     private String javaCallbackBaseUrl;
+
+    @Value("${travel.chat.max-content-length:1000000}")
+    private int maxChatContentLength;
 
     @Value("${travel.signature.secret-key-java:travel-secret-key-java}")
     private String secretKeyForJava;
@@ -154,16 +158,18 @@ public class ReceiveAIServiceImpl implements ReceiveAIService {
      */
     @Override
     public ChatMessageVO receiveAIByPython(AiMessageCallbackDTO callbackDTO, Long userId) throws JsonProcessingException {
-        // 打印Python回调的完整数据，用于调试
-        log.info("【Python回调】receiveAIByPython 被调用");
-        log.info("【Python回调】callbackDTO={}", callbackDTO);
-        log.info("【Python回调】sessionId={}, userId={}", callbackDTO.getSessionId(), callbackDTO.getUserId());
-        log.info("【Python回调】flowId={}", callbackDTO.getFlowId());
-        log.info("【Python回调】interaction={}", callbackDTO.getInteraction());
-        log.info("【Python回调】content={}", callbackDTO.getContent());
+        log.info("【Python回调】receiveAIByPython 被调用, sessionId={}, userId={}, flowId={}, traceId={}",
+                callbackDTO.getSessionId(), callbackDTO.getUserId(),
+                callbackDTO.getFlowId(), callbackDTO.getTraceId());
 
         //1、解析DTO，获取里面的content和planjson
-        String content = callbackDTO.getContent();
+        String rawContent = callbackDTO.getContent();
+        String content = ChatContentLimiter.truncate(rawContent, maxChatContentLength);
+        if (rawContent != null && content.length() < rawContent.length()) {
+            log.warn("AI回答超过配置上限，将截断保存: sessionId={}, originalLength={}, maxLength={}",
+                    callbackDTO.getSessionId(), rawContent.length(), maxChatContentLength);
+        }
+        log.info("【Python回调】contentLength={}", content.length());
         String planJson = callbackDTO.getPlanJson();
         Long sessionId = callbackDTO.getSessionId();
         AiMessageCallbackDTO.TaskInfo task = callbackDTO.getTask();
@@ -232,8 +238,7 @@ public class ReceiveAIServiceImpl implements ReceiveAIService {
         }
 
         //将行程规划plan和任务task存进数据库
-        System.out.println("先看一下具体的plan结构：----------------");
-        System.out.println(callbackDTO.getPlanJson());
+        log.info("【Python回调】planJsonLength={}", planJson == null ? 0 : planJson.length());
 
         TravelTask travelTask = new TravelTask();
         travelTask.setUser_id(task.getUserId());
@@ -307,4 +312,5 @@ public class ReceiveAIServiceImpl implements ReceiveAIService {
 
         return chatMessageVO;
     }
+
 }

@@ -13,6 +13,7 @@ class ChatMessage:
     create_time: datetime = field(default_factory=datetime.now)
     start_date: str = None  # 出发日期 YYYY-MM-DD，前端必填
     days: int = None        # 旅游天数，前端必填
+    skip_hotel_interaction: bool = False  # 评测时跳过酒店选择中断
 
     def to_dict(self):
         data = asdict(self)

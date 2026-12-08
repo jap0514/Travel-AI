@@ -147,7 +147,7 @@ public class ElasticsearchConfig {
     /**
      * 单个 URI 字符串 → HttpHost 转换
      *
-     * @param s URI 字符串，例如 http://192.168.71.140:9200
+     * @param s URI 字符串，例如 http://localhost:9200
      * @return HttpHost 对象
      */
     private HttpHost toHttpHost(String s) {

@@ -6,7 +6,7 @@
 # 本地开发用 application.yml（默认 dev profile）
 
 server:
-  port: 9999
+  port: ${SERVER_PORT:9999}
 
 spring:
   application:
@@ -17,7 +17,7 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://${MYSQL_HOST:mysql}:${MYSQL_PORT:3306}/${MYSQL_DB:travel_ai}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
     username: ${MYSQL_USER:root}
-    password: ${MYSQL_PASSWORD:root}
+    password: ${MYSQL_PASSWORD}
 
   # ========== Redis（Docker 容器名）==========
   data:
@@ -48,7 +48,7 @@ management:
       base-path: /actuator
   endpoint:
     health:
-      show-details: always
+      show-details: when_authorized
     prometheus:
       enabled: true
   metrics:
@@ -86,17 +86,17 @@ mybatis-plus:
 
 # ========== Knife4j（API 文档）==========
 knife4j:
-  enable: true
+  enable: ${KNIFE4J_ENABLED:false}
 
 # ========== JWT（保持原有配置）==========
 jwt:
-  secret: bXlTZWNyZXRLZXlGb3JKV1RIUzI1NklzU2FmZUFuZExvbmdFbm91Z2g=
+  secret: ${JWT_SECRET}
   expiration: 3600000
 
 # ========== 微信小程序配置 ==========
 wechat:
-  appid: ${WECHAT_APPID:wx0a6881820a88f45b}
-  secret: ${WECHAT_SECRET:18c8ae69fef5f5210167063305ff3527}
+  appid: ${WECHAT_APPID}
+  secret: ${WECHAT_SECRET}
 
 # ========== 自定义业务配置（Docker 容器名）==========
 travel:
@@ -108,12 +108,12 @@ travel:
     task-tag: task-exchange
     result-tag: result-exchange
   security:
-    sign-secret: ${SIGN_SECRET:defaultSecret123456}
+    sign-secret: ${SIGN_SECRET}
   python-api-url: ${PYTHON_API_URL:http://python-web:8000/api}        # Python FastAPI（Docker 内）
   java-callback-base-url: ${JAVA_CALLBACK_BASE_URL:http://java-app:9999}  # 供 Python 回调（容器名）
   signature:
-    secret-key-java: ${SIGN_KEY_JAVA:travel-java-secret-key-2026}
-    secret-key-python: ${SIGN_KEY_PYTHON:travel-python-secret-key-2026}
+    secret-key-java: ${SIGN_KEY_JAVA}
+    secret-key-python: ${SIGN_KEY_PYTHON}
 
 # ========== 日志配置（生产用 JSON 格式，便于 ELK 收集）==========
 logging:

@@ -1,0 +1,26 @@
+[project]
+name = "travel-ai-python"
+version = "0.1.0"
+description = "FastAPI and LangGraph service for the AI Travel platform"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-ra -p no:cacheprovider"
+asyncio_mode = "auto"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+exclude = [
+    ".runtime_deps",
+    ".mem0_home",
+    "mem0_qdrant_db",
+    "scripts/data",
+    "venv",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+ignore = ["E501"]

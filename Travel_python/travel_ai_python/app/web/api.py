@@ -21,6 +21,8 @@ from app.service.multi_agent_travel import process_with_agent
 from app.utils.redis_client import get_session_context, save_session_context
 from app.utils.sse_publisher import sse_emitter
 from app.config.logger import logger
+from app.config.settings import settings
+from app.utils.agent_callback import get_agent_metrics
 
 router = APIRouter(prefix="/api")
 
@@ -34,6 +36,10 @@ class ChatRequest(BaseModel):
     flow_id: Optional[str] = Field(default=None, description="flow 唯一标识（用于中断恢复）")
     start_date: str = Field(..., description="出发日期 YYYY-MM-DD")
     days: int = Field(..., description="旅游天数")
+    skip_hotel_interaction: bool = Field(
+        default=False,
+        description="评测模式下跳过酒店选择中断并直接生成行程",
+    )
 
 
 class ChatResponse(BaseModel):
@@ -57,6 +63,10 @@ class ChatRequestFromJava(BaseModel):
     startDate: str = Field(..., description="出发日期 YYYY-MM-DD")
     days: int = Field(..., description="旅游天数")
     traceId: Optional[str] = Field(default=None, description="Java传来的traceId，用于链路追踪")
+    skipHotelInteraction: bool = Field(
+        default=False,
+        description="评测模式下跳过酒店选择中断",
+    )
 
 class ChatResponseToJava(BaseModel):
     sessionId: int = Field(default=3001,description="会话ID")
@@ -75,14 +85,11 @@ async def _call_java_callback(callback_url: str, payload: dict):
     import time
 
     # 生成签名
-    secret_key = "travel-python-secret-key-2026"
+    secret_key = settings.SIGN_KEY_PYTHON
     timestamp = str(int(time.time() * 1000))
     body_str = json.dumps(payload, ensure_ascii=False)
-    logger.info(f"[_call_java_callback] body_str={body_str}")
     sign_data = secret_key + timestamp + body_str
-    logger.info(f"[_call_java_callback] sign_data={sign_data}")
     sign = hashlib.sha256(sign_data.encode('utf-8')).hexdigest()
-    logger.info(f"[_call_java_callback] sign={sign}")
 
     headers = {
         "Content-Type": "application/json; charset=utf-8",
@@ -91,7 +98,7 @@ async def _call_java_callback(callback_url: str, payload: dict):
         "X-Sign": sign,
     }
 
-    logger.info(f"[_call_java_callback] 发送请求: url={callback_url}, payload={payload}")
+    logger.info(f"[_call_java_callback] 发送请求: url={callback_url}")
 
     loop = asyncio.get_event_loop()
     try:
@@ -144,6 +151,7 @@ async def _process_and_callback(request: ChatRequestFromJava, trace_id: str):
         create_time=datetime.now(),
         start_date=request.startDate,
         days=request.days,
+        skip_hotel_interaction=request.skipHotelInteraction,
     )
 
     try:
@@ -175,6 +183,7 @@ async def _process_and_callback(request: ChatRequestFromJava, trace_id: str):
             "traceId": trace_id,
             "flowId": returned_flow_id,
             "interaction": returned_interaction,  # 包含 waiting_ 状态等信息
+            "agentMetrics": get_agent_metrics(trace_id),
             "task": {
                 "taskId": task.task_id if task else None,
                 "userId": task.user_id if task else None,
@@ -232,6 +241,7 @@ async def chat(request: ChatRequest):
         create_time=datetime.now(),
         start_date=request.start_date,
         days=request.days,
+        skip_hotel_interaction=request.skip_hotel_interaction,
     )
 
     try:
@@ -255,6 +265,7 @@ async def chat(request: ChatRequest):
             "msg_id": msg_id,
             "trace_id": trace_id,
             "flow_id": returned_flow_id if not is_qa else None,
+            "agent_metrics": get_agent_metrics(trace_id),
         }
 
         if not is_qa and task is not None:
@@ -307,6 +318,7 @@ async def chat_stream(request: ChatRequest):
         create_time=datetime.now(),
         start_date=request.start_date,
         days=request.days,
+        skip_hotel_interaction=request.skip_hotel_interaction,
     )
 
     async def event_generator():
@@ -338,6 +350,7 @@ async def chat_stream(request: ChatRequest):
                         "msg_id": msg_id,
                         "trace_id": trace_id,
                         "flow_id": returned_flow_id if not is_qa else None,
+                        "agent_metrics": get_agent_metrics(trace_id),
                     }
 
                     if not is_qa and task is not None:

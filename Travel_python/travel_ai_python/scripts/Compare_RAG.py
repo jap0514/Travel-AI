@@ -17,7 +17,7 @@ from qdrant_client.models import Filter, FieldCondition, MatchValue
 LLM_BASE_URL = os.getenv("LOCAL_AI_MODEL_API_URL", "")
 LLM_API_KEY = os.getenv("LOCAL_AI_MODEL_API_KEY", "")
 LLM_MODEL = os.getenv("LOCAL_MODEL_NAME", "deepseek-chat")
-QDRANT_HOST = os.getenv("QDRANT_HOST", "192.168.71.140")
+QDRANT_HOST = os.getenv("QDRANT_HOST", "localhost")
 QDRANT_PORT = int(os.getenv("QDRANT_PORT", 6333))
 EMBEDDING_MODEL = "paraphrase-multilingual-MiniLM-L12-v2"
 

@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
  * 示例配置（application.yml）：
  * <pre>
  * elasticsearch:
- *   uris: http://192.168.71.140:9200
+ *   uris: http://localhost:9200
  *   connection-timeout: 5s
  *   socket-timeout: 30s
  *   max-retries: 3
@@ -30,11 +30,11 @@ public class ElasticsearchProperties {
     /**
      * ES 服务地址
      * <p>
-     * 单节点示例：http://192.168.71.140:9200
+     * 单节点示例：http://localhost:9200
      * 集群示例：http://node1:9200,http://node2:9200,http://node3:9200
      * 默认值：本地 http://localhost:9200
      */
-    private String uris = "http://192.168.71.140:9200";
+    private String uris = "http://localhost:9200";
 
     /**
      * TCP 连接建立超时时间

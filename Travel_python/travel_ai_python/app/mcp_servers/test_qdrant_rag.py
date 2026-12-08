@@ -28,7 +28,7 @@ from qdrant_rag_server import (
 )
 
 # 配置
-QDRANT_HOST = os.getenv("QDRANT_HOST", "192.168.71.140")
+QDRANT_HOST = os.getenv("QDRANT_HOST", "localhost")
 QDRANT_PORT = int(os.getenv("QDRANT_PORT", 6333))
 
 # ============================================================

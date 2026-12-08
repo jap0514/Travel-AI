@@ -81,7 +81,12 @@ def supervisor_node(state: AgentState):
         logger.info(f"路由: 0-interaction_interrupted=True，结束图执行")
         return {"next": "END"}
 
-    # 1. final_plan 已有 → parse_plan
+    # 1. 已有最终文本和结构化计划 → 直接结束
+    if state.get("final_plan") and state.get("parsed_plan"):
+        logger.info(f"路由: 1-final_plan和parsed_plan已有 → END")
+        return {"next": "END"}
+
+    # 1.1 final_plan 已有但尚无结构 → parse_plan
     if state.get("final_plan"):
         logger.info(f"路由: 1-final_plan已有 → parse_plan")
         return {"next": "parse_plan"}

@@ -52,21 +52,17 @@ public class PythonServiceCallerImpl implements PythonServiceCaller {
     )
     public ChatMessageVO receiveAiMessageWithProtection(AiMessageCallbackDTO callbackDTO, Long userId) {
         String traceId = traceIdUtil.getTraceId();
+        Entry entry = null;
 
         try {
             log.info("【Python服务调用】开始处理回调，traceId={}, sessionId={}",
                     traceId, callbackDTO.getSessionId());
 
             // 进入 Sentinel 资源
-            Entry entry = SphU.entry(SentinelDegradeConfig.PYTHON_SERVICE, EntryType.OUT);
+            entry = SphU.entry(SentinelDegradeConfig.PYTHON_SERVICE, EntryType.OUT);
 
             // 调用实际服务
             ChatMessageVO result = receiveAIService.receiveAIByPython(callbackDTO, userId);
-
-            // 正常结束
-            if (entry != null) {
-                entry.exit();
-            }
 
             log.info("【Python服务调用】处理成功，traceId={}", traceId);
             return result;
@@ -87,6 +83,10 @@ public class PythonServiceCallerImpl implements PythonServiceCaller {
             log.error("【Python服务调用】处理异常，traceId={}, error={}", traceId, e.getMessage());
             Tracer.trace(e);
             throw new BusinessException(ResultCode.PYTHON_SERVICE_ERROR, "AI服务处理失败");
+        } finally {
+            if (entry != null) {
+                entry.exit();
+            }
         }
     }
 

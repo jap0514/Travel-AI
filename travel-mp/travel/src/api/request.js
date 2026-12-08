@@ -3,7 +3,8 @@
  * 基于后端接口文档
  */
 
-const BASE_URL = 'http://10.63.45.65:9999'
+const DEFAULT_API_BASE_URL = 'http://127.0.0.1:9999'
+const BASE_URL = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/$/, '')
 
 /**
  * 发起请求

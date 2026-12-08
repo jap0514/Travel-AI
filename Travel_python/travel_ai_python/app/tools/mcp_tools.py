@@ -111,9 +111,5 @@ def get_mock_tools():
         """查询航班"""
         return f"从 {departure} 到 {destination}（{date}）：CA1234 ¥899，MU5678 ¥1200"
 
-    @tool
-    def search_hotels(city: str, checkin: str, checkout: str, budget: str = "medium"):
-        """查询酒店"""
-        return f"{city} 推荐酒店：丽思卡尔顿（¥1200/晚）、汉庭（¥350/晚）"
-
-    return [search_weather, search_flights, search_hotels]
+    # 酒店搜索由 app.skills.hotel_search 提供，避免同名工具触发错误契约。
+    return [search_weather, search_flights]

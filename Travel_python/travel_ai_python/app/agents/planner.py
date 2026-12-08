@@ -6,12 +6,13 @@ Planner 节点 - 生成旅行行程草案
 输入：用户任务 + 研究报告
 输出：draft_plan（完整行程草案）
 """
-from langchain_core.messages import SystemMessage
-from app.agents.base import llm, get_tools, get_mcp_semaphore
-from langchain.agents import create_agent
+from langchain_core.messages import HumanMessage
+from app.agents.base import llm
 from app.utils.redis_client import get_user_profile
 from app.utils.mem0_client import get_user_memories
 from app.config.logger import logger
+from app.config.settings import settings
+from app.model.planner_output import PlannerOutput, build_travel_plan
 import json
 
 
@@ -59,32 +60,37 @@ PLANNING_PRINCIPLES = """
 """
 
 OUTPUT_FORMAT = """
-### 输出规范
-
-#### 必须包含
-1. 每日详细行程（时间/地点/活动）
-2. 交通方式（具体班次/线路）
-3. 门票价格和预约信息
-4. 餐饮推荐（位置+人均）
-5. 实用 Tips（防坑/预约/穿着）
-
-#### 格式
-- 按天组织，每天一个段落
-- 使用 Markdown 标题（## 第X天）
-- 重点项目加粗
-- 清晰的列表结构
-
-#### 禁止
-- 不写模糊的地址（如"市中心"、"淄博市区内的餐厅"）
-- 不写不确定的价格
-- 不安排时间冲突的活动
-- 餐饮必须写具体店名+地址，不能写"当地特色餐厅"
-
-#### 餐饮格式（必须严格遵守）
-每餐格式：「餐饮类型」- 具体店名（XX区XX路XX号，人均XX元）
-例如：「午餐」- 大漠烤肉（张店区世纪路123号，人均80元）
-例如：「晚餐」- 聚斋斋鲁菜馆（张店区美食街8号，人均120元）
+### 结构化输出规范
+- title：行程标题
+- destination：目的地城市
+- daily_plans：每日计划和活动数组
+- 每个活动必须包含 name；可选 time、description、location、
+  transportation、cost
+- cost 必须是数字，无法确定时为 null
+- daily_plans 的 day 从 1 开始连续编号
+- 每天必须给出 theme
+- total_estimated_cost 和 notes 可选
+- 每天最多 4 个活动
+- 每个 description 不超过 60 个中文字符
+- 整个 JSON 控制在 3500 个中文字符以内，避免输出被截断
 """
+
+MARKDOWN_FALLBACK_FORMAT = """
+## Markdown 降级输出
+- 每天一个 `## 第X天` 段落
+- 每个活动使用时间、地点、活动和费用要点
+- 保持紧凑，控制在 3000 个中文字符以内
+- 只输出 Markdown，不要解释
+"""
+
+
+def _compact_research(research: str, max_chars: int) -> str:
+    if len(research) <= max_chars:
+        return research
+    return (
+        research[:max_chars]
+        + "\n\n[研究内容已按配置截断，保留前部核心事实与约束]"
+    )
 
 
 async def planner_node(state):
@@ -101,8 +107,10 @@ async def planner_node(state):
     task = state["task"]
     user_id = state.get("user_id", 0)
     session_id = state.get("session_id", 0)
-    tools = await get_tools()
-    research = state.get("research_results", "")
+    research = _compact_research(
+        state.get("research_results", ""),
+        settings.PLANNER_RESEARCH_MAX_CHARS,
+    )
 
     # 获取用户偏好和记忆
     profile = get_user_profile(user_id)
@@ -134,28 +142,40 @@ async def planner_node(state):
 {OUTPUT_FORMAT}
 
 ## 输出
-请生成完整的 {getattr(task, 'days', 3)} 天旅行行程草案。"""
+请生成完整的 {getattr(task, 'days', 3)} 天旅行行程草案。
+控制在 2200-3200 个中文字符；信息密度优先，不重复研究原文。
+只输出符合上述结构的 JSON 对象，不要 Markdown、代码块或解释文字。"""
 
     logger.info(f"[Planner] 开始规划 {getattr(task, 'destination', '')}{getattr(task, 'days', 0)}天行程")
 
-    agent = create_agent(
-        model=llm,
-        tools=tools,
-        system_prompt=prompt
-    )
-
-    # 使用信号量限制 MCP 工具并发调用，避免多请求时 MCP SSE 连接冲突
-    mcp_semaphore = get_mcp_semaphore()
-    async with mcp_semaphore:
-        result = await agent.ainvoke({"messages": []})
-
-    draft = result["messages"][-1].content
+    parsed_plan = None
+    try:
+        structured_llm = llm.with_structured_output(PlannerOutput, method="json_mode")
+        planner_output = await structured_llm.ainvoke([HumanMessage(content=prompt)])
+        parsed_plan = build_travel_plan(
+            planner_output,
+            user_id=user_id,
+            days=getattr(task, "days", 3),
+            budget=getattr(task, "budget", "中等"),
+            pace=getattr(task, "pace", "适中"),
+            start_date=state.get("start_date") or getattr(task, "start_date", None),
+        )
+        draft = parsed_plan.raw_markdown
+    except Exception as exc:
+        logger.warning(f"[Planner] 结构化输出失败，回退 Markdown: {exc}")
+        fallback_prompt = (
+            prompt
+            + "\n"
+            + MARKDOWN_FALLBACK_FORMAT
+        )
+        fallback_response = await llm.ainvoke([HumanMessage(content=fallback_prompt)])
+        draft = fallback_response.content
 
     logger.info(f"[Planner] 草案完成，字数: {len(draft)}")
 
     return {
         "draft_plan": draft,
-        "messages": state["messages"] + result.get("messages", []),
+        "parsed_plan": parsed_plan,
         "user_id": user_id,
         "session_id": session_id
     }

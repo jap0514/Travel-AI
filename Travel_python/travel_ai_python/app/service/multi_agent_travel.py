@@ -1,5 +1,6 @@
 import asyncio
 import functools
+import time
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.graph import StateGraph, START, END
@@ -24,6 +25,7 @@ from app.agents.confirm_and_book_node import confirm_and_book_node
 from app.agents.state import AgentState
 
 from app.config.logger import logger
+from app.config.settings import settings
 from app.model.plan_model import TravelPlan
 from app.utils.redis_client import get_session_context, save_session_context, get_user_profile, save_user_profile
 from app.utils.mem0_client import add_memory_background
@@ -108,6 +110,7 @@ workflow.add_conditional_edges(
     {
         "refiner": "refiner",           # 分数不够 → 继续修正
         "final_optimizer": "final_optimizer",  # 分数达标 → 最终润色
+        "parse_plan": "parse_plan",     # 已完成必要修正 → 直接结构化
         "supervisor": "supervisor",     # 兜底
     }
 )
@@ -163,18 +166,25 @@ async def process_with_agent(chat_message, trace_id, flow_id: str = None, callba
                 "start_date": chat_message.start_date,
                 "days": chat_message.days,
                 "callback_url": callback_url,
+                "skip_hotel_interaction": chat_message.skip_hotel_interaction,
+                "max_iterations": settings.PLANNING_MAX_ITERATIONS,
             }
 
-        result = await multi_agent.ainvoke(
-            state,
-            config={
-                "callbacks": [
-                    get_langfuse_callback(chat_message.user_id, chat_message.session_id, trace_id),
-                    AgentProgressCallback(trace_id),  # SSE 节点进度回调
-                ],
-                "metadata": {"trace_id": trace_id, "user_id": str(chat_message.user_id)},
-            }
-        )
+        progress_callback = AgentProgressCallback(trace_id)
+        invoke_started_at = time.perf_counter()
+        try:
+            result = await multi_agent.ainvoke(
+                state,
+                config={
+                    "callbacks": [
+                        get_langfuse_callback(chat_message.user_id, chat_message.session_id, trace_id),
+                        progress_callback,  # SSE 节点进度与性能指标
+                    ],
+                    "metadata": {"trace_id": trace_id, "user_id": str(chat_message.user_id)},
+                }
+            )
+        finally:
+            progress_callback.finalize((time.perf_counter() - invoke_started_at) * 1000)
 
         # ==================== 出口逻辑：Flow State 持久化 ====================
         # 根据 interaction.status 决定保存或清除 Redis 中的 flow state
@@ -358,10 +368,8 @@ async def _immediate_callback(callback_url: str, session_id: int, user_id: int,
             "hotel_name": interaction.get("hotel_name"),
         },
     }
-    log.info(f"[_immediate_callback] payload: {payload}")
-
     # 生成签名
-    secret_key = "travel-python-secret-key-2026"
+    secret_key = settings.SIGN_KEY_PYTHON
     timestamp = str(int(time.time() * 1000))
     body_str = json.dumps(payload, ensure_ascii=False)
     sign_data = secret_key + timestamp + body_str
@@ -376,7 +384,7 @@ async def _immediate_callback(callback_url: str, session_id: int, user_id: int,
 
     try:
         loop = asyncio.get_event_loop()
-        print(f"发送请求: url={callback_url}, payload={body_str}")
+        logger.info(f"发送即时回调: url={callback_url}, trace_id={trace_id}")
         await loop.run_in_executor(None, lambda: requests.post(
             callback_url,
             data=body_str.encode('utf-8'),  # 必须与签名用的 body_str 完全一致，且传 bytes 保证 Content-Length 按字节算

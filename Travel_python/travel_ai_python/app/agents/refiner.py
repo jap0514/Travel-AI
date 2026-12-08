@@ -29,10 +29,10 @@ ROLE_DEFINITION = """
 - 保持逻辑连贯性
 
 ### 输出规范
-- 必须输出完整的新版行程
+- 必须输出完整但紧凑的新版行程
 - 不能只输出修改的部分
 - 保持 Markdown 格式
-- 字数不少于原草案80%
+- 控制在 2200-3200 个中文字符
 """
 
 CONSTRAINTS = """
@@ -80,7 +80,7 @@ def refiner_node(state: AgentState):
     - 优化后的完整草案
     """
     draft = state["draft_plan"]
-    critiques = "\n\n".join(state.get("critiques", []))
+    critiques = "\n\n".join(state.get("critiques", [])[-4:])
     task = state["task"]
     iteration = state.get("iteration", 0)
 
@@ -107,7 +107,7 @@ def refiner_node(state: AgentState):
 1. 仔细阅读每条评审意见，必须逐一解决
 2. 保持原草案中合理的部分
 3. 改进幅度要显著（不是小修小补）
-4. 输出完整的新版行程
+4. 输出完整但紧凑的新版行程，避免重复解释
 5. 格式与原草案一致
 
 ## 输出
@@ -119,4 +119,5 @@ def refiner_node(state: AgentState):
 
     return {
         "draft_plan": response.content,
+        "parsed_plan": None,
     }
