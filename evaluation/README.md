@@ -46,6 +46,20 @@ python ..\..\evaluation\audit_system.py
 # RAG 数据审计
 python ..\..\evaluation\audit_rag.py
 
+# RAG 元数据增强
+python .\scripts\enrich_metadata.py
+python .\scripts\enrich_metadata.py --apply
+
+# 生成并校验 100 条 RAG 查询与标签
+python ..\..\evaluation\build_rag_dataset.py
+python ..\..\evaluation\validate_rag_dataset.py
+
+# 运行 R1-R4，各重复 3 次
+python ..\..\evaluation\run_rag_eval.py --repeats 3
+
+# 生成分类型和失败案例分析
+python ..\..\evaluation\analyze_rag_results.py
+
 # 第一周规划基线与 3 次重复
 python ..\..\evaluation\runner.py --group plan --repeat 3
 

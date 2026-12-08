@@ -378,6 +378,26 @@ Outstanding research work:
   - Caution: the staged runtime `mem0_qdrant_db/collection/travel_memories/storage.sqlite`
     modification should be reviewed and excluded before committing because generated
     memory data is not appropriate repository content.
+- Third- and fourth-week RAG execution, 2026-12-08:
+  - Added a unified RAG document schema, metadata normalization helpers, and a
+    repeatable `scripts/enrich_metadata.py` workflow with dry-run and apply modes.
+  - Enriched all 71 online Qdrant documents with stable document IDs, type, source,
+    timestamp, language, and metadata version; route theme and user-plan preference
+    completeness reached 100%.
+  - Attraction address completeness remains 27.27%; placeholder addresses were not
+    inserted, and the gap is tracked as ISS-018.
+  - Generated and validated a 100-query dataset and exact point-ID labels: 20 entity,
+    30 attribute, 30 semantic, and 20 multi-hop queries.
+  - Implemented Recall@K, MRR@10, nDCG@10 and an R1-R4 runner for dense, BM25, RRF,
+    and CrossEncoder reranking.
+  - Ran 100 queries x 4 modes x 3 repeats. Dense R1 led with Recall@5 0.985,
+    MRR@10 0.913, nDCG@10 0.927, and P95 104.7 ms.
+  - BM25 reached Recall@5 0.890; RRF reached 0.985 but remained below dense on MRR and
+    nDCG; CrossEncoder reranking reduced nDCG to 0.859 and increased P95 to 274.5 ms.
+  - Kept dense/RRF as the preferred default, retained reranking as an experimental mode,
+    and recorded the negative reranking result as ISS-019 instead of hiding it.
+  - Added RAG quality, R1-R4, and third/fourth-week acceptance reports plus issue
+    entries for address completeness and the need for independent label review.
 - Remaining work:
   - Review the working tree and split the changes into focused commits before pushing.
   - Rotate any real credentials that were previously committed; the latest revision no

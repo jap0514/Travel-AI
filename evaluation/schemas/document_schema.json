@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://travel-ai.local/schemas/document_schema.json",
+  "title": "Travel RAG Document",
+  "type": "object",
+  "required": [
+    "document_id",
+    "document_type",
+    "city",
+    "source",
+    "updated_at",
+    "language",
+    "metadata_version"
+  ],
+  "properties": {
+    "document_id": { "type": "string", "minLength": 3 },
+    "document_type": {
+      "type": "string",
+      "enum": ["attraction", "route", "user_plan"]
+    },
+    "city": { "type": "string", "minLength": 1 },
+    "destination": { "type": "string" },
+    "source": { "type": "string", "minLength": 1 },
+    "source_url": { "type": ["string", "null"] },
+    "updated_at": { "type": "string", "minLength": 10 },
+    "language": { "type": "string", "default": "zh-CN" },
+    "metadata_version": { "type": "string" },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "document_type": { "const": "attraction" } },
+        "required": ["document_type"]
+      },
+      "then": {
+        "required": ["name", "category", "opening_hours", "ticket_price"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "document_type": { "const": "route" } },
+        "required": ["document_type"]
+      },
+      "then": {
+        "required": ["title", "destination", "days", "style"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "document_type": { "const": "user_plan" } },
+        "required": ["document_type"]
+      },
+      "then": {
+        "required": ["destination", "days", "style"]
+      }
+    }
+  ]
+}

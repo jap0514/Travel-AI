@@ -1,0 +1,34 @@
+{
+  "generated_at": "2026-12-08T21:28:47+08:00",
+  "applied": true,
+  "collections": {
+    "attractions": {
+      "points": 55,
+      "changed": 55,
+      "document_types": {
+        "attraction": 55
+      },
+      "address_status": {
+        "missing": 40,
+        "present": 15
+      }
+    },
+    "classic_routes": {
+      "points": 9,
+      "changed": 9,
+      "document_types": {
+        "route": 9
+      },
+      "address_status": {}
+    },
+    "user_plans": {
+      "points": 7,
+      "changed": 7,
+      "document_types": {
+        "user_plan": 7
+      },
+      "address_status": {}
+    }
+  },
+  "validation_errors": []
+}

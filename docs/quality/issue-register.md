@@ -21,6 +21,10 @@
 | ISS-015 | P0 | resolved | 结构化 Planner 首次调用缺少 "json" 字样，被供应商拒绝 | 在提示词中显式要求 JSON；runner 优先保留真实 API 错误 |
 | ISS-016 | P0 | resolved | 结构化 Planner 因 `theme` 缺失和 `notes` 数组类型导致校验失败 | 放宽常见模型输出差异；保留 Markdown 回退；限制输出长度 |
 | ISS-017 | P1 | resolved | 30 条基线运行中上游模型连接中断，26 条被标记 blocked | 保留中断数据；runner 增加重试与指数退避，重跑后 30/30 成功 |
+| ISS-018 | P1 | open | attractions 地址字段完整率仍为 27.27% | 第 5 周从可靠来源补齐或标注人工核验，不用占位文本伪造 |
+| ISS-019 | P1 | accepted | CrossEncoder 重排未优于纯稠密，P95 延迟约为 R1 的 2.6 倍 | 保留实验开关，但当前不作为默认检索路径；后续调整候选和训练语料再评估 |
+| ISS-020 | P1 | open | 当前 100 条标签由线上 payload 确定性生成，缺少独立人工复核 | 第 5 周人工抽检并记录标签一致性 |
+| ISS-021 | P2 | open | Qdrant 客户端 1.18 与线上服务 1.13.2 版本跨度较大 | 正式实验前统一客户端与服务端版本并重跑关键审计 |
 
 完整优化过程和配置见
 [`evaluation/reports/planning_performance_optimization.md`](../../evaluation/reports/planning_performance_optimization.md)。
@@ -50,6 +54,64 @@
 
 - 正式重跑 30/30 成功，缺失率为 0。
 - 运行中捕获 1 次连接异常并通过第一次重试恢复。
+
+## ISS-018 景点地址缺失
+
+**证据**
+
+- `evaluation/reports/rag_quality.md`
+- `attractions.address` 完整率为 27.27%。
+
+**解决方案**
+
+- 保持 `address_status=missing`，不写入虚假地址。
+- 后续从可靠结构化来源补齐地址并记录来源和更新时间。
+
+## ISS-019 重排收益为负
+
+**证据**
+
+- `evaluation/results/rag_r1_r4.csv`
+- R1 纯稠密：nDCG@10 0.927，P95 104.7 ms。
+- R4 重排：nDCG@10 0.859，P95 274.5 ms。
+
+**决策**
+
+- 当前生产默认继续优先使用稠密或 RRF。
+- 保留 CrossEncoder 实验模式，不删除实现。
+- 后续先复核标签和候选集，再判断是否需要领域重排模型。
+
+## ISS-020 标签独立性
+
+**证据**
+
+- `evaluation/datasets/rag_queries.jsonl`
+- `evaluation/datasets/rag_labels.jsonl`
+
+**风险**
+
+- 查询和标签均从同一线上 payload 生成，可能高估与文档措辞相近的方法。
+
+**解决方案**
+
+- 第 5 周人工抽检每类至少 10 条。
+- 记录修改前标签、修改理由和一致性结果。
+
+## ISS-021 Qdrant 版本不匹配
+
+**证据**
+
+- metadata 写入和 R1-R4 运行时出现客户端兼容性警告。
+- 客户端版本 `1.18.0`，服务端版本 `1.13.2`。
+
+**影响**
+
+- 当前查询与写入成功，但跨版本行为差异可能影响长期实验可复现性。
+
+**解决方案**
+
+- 将 Python `qdrant-client` 固定到与服务端兼容的 1.13 系列。
+- 升级服务端后，重新运行 metadata 校验和 R1-R4 基线。
 
 ## ISS-001 酒店工具契约错误
 

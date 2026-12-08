@@ -66,6 +66,7 @@ logs/
 *.bak1
 *.tmp
 performance_report.html
+evaluation/results/rag_smoke/
 
 # Local data and temporary working files
 Data/

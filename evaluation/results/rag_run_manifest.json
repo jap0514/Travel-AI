@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-08T22:45:00+08:00",
+  "base_commit": "e55efd7",
+  "working_tree_dirty": true,
+  "datasets": {
+    "queries": {
+      "path": "evaluation/datasets/rag_queries.jsonl",
+      "sha256": "1d50fd1dde0c7c0b6e5efa79436336b1a7b05b323cf90ae61f208391ac740799",
+      "count": 100
+    },
+    "labels": {
+      "path": "evaluation/datasets/rag_labels.jsonl",
+      "sha256": "3dd39727d441aba108f195d45e76f66520913cb805b0a4e6fb8c8514536bab3e",
+      "count": 100
+    }
+  },
+  "query_types": {
+    "entity": 20,
+    "attribute": 30,
+    "semantic": 30,
+    "multi_hop": 20
+  },
+  "models": {
+    "embedding": "paraphrase-multilingual-MiniLM-L12-v2",
+    "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2"
+  },
+  "run": {
+    "modes": ["dense", "bm25", "rrf", "rerank"],
+    "repeats": 3,
+    "candidate_k": 20,
+    "metric_k": 10
+  },
+  "artifacts": {
+    "summary": "evaluation/results/rag_r1_r4.csv",
+    "report": "evaluation/reports/rag_r1_r4_report.md",
+    "dense": "evaluation/results/rag_r1.csv",
+    "bm25": "evaluation/results/rag_r2.csv",
+    "rrf": "evaluation/results/rag_r3.csv",
+    "rerank": "evaluation/results/rag_r4.csv"
+  }
+}

@@ -1,6 +1,6 @@
 # v0 RAG 数据审计
 
-- 生成时间：`2026-12-06T20:12:40+08:00`
+- 生成时间：`2026-12-08T22:17:46+08:00`
 - 配置的 Qdrant 服务：`available`
 - 20 条样例关键词覆盖：`10/20`
 
@@ -11,30 +11,37 @@ Qdrant 在线，在线集合快照已成功读取。
 | 集合 | 类型 | 文档数 | 抽样数 | 重复数 | 重复率 |
 |---|---|---:|---:|---:|---:|
 | attractions | attraction | 55 | 55 | 0 | 0.0% |
-| classic_routes | classic_route | 9 | 9 | 0 | 0.0% |
+| classic_routes | route | 9 | 9 | 0 | 0.0% |
 | user_plans | user_plan | 7 | 7 | 0 | 0.0% |
 
 ## 线上字段完整率
 
 | 集合 | 字段 | 完整率 |
 |---|---|---:|
+| attractions | document_id | 100.0% |
+| attractions | document_type | 100.0% |
 | attractions | city | 100.0% |
 | attractions | name | 100.0% |
+| attractions | category | 100.0% |
 | attractions | opening_hours | 100.0% |
 | attractions | ticket_price | 100.0% |
 | attractions | address | 27.27% |
-| attractions | source | 0.0% |
-| attractions | updated_at | 0.0% |
-| classic_routes | destination | 88.89% |
+| attractions | source | 100.0% |
+| attractions | updated_at | 100.0% |
+| classic_routes | document_id | 100.0% |
+| classic_routes | document_type | 100.0% |
+| classic_routes | destination | 100.0% |
 | classic_routes | days | 100.0% |
-| classic_routes | theme | 0.0% |
-| classic_routes | source | 0.0% |
-| classic_routes | updated_at | 0.0% |
-| user_plans | destination | 85.71% |
+| classic_routes | theme | 100.0% |
+| classic_routes | source | 100.0% |
+| classic_routes | updated_at | 100.0% |
+| user_plans | document_id | 100.0% |
+| user_plans | document_type | 100.0% |
+| user_plans | destination | 100.0% |
 | user_plans | days | 100.0% |
-| user_plans | preferences | 0.0% |
-| user_plans | source | 71.43% |
-| user_plans | updated_at | 0.0% |
+| user_plans | preferences | 100.0% |
+| user_plans | source | 100.0% |
+| user_plans | updated_at | 100.0% |
 
 ## 本地知识源
 
@@ -55,30 +62,49 @@ Qdrant 在线，在线集合快照已成功读取。
 | attractions_chunks.json | attraction_chunk | opening_hours | 0.0% |
 | attractions_chunks.json | attraction_chunk | ticket_price | 0.0% |
 | attractions_chunks.json | attraction_chunk | updated_at | 0.0% |
+| travel_knowledge.json | classic_route | document_id | 0.0% |
+| travel_knowledge.json | classic_route | document_type | 0.0% |
 | travel_knowledge.json | classic_route | destination | 100.0% |
 | travel_knowledge.json | classic_route | days | 100.0% |
 | travel_knowledge.json | classic_route | theme | 0.0% |
 | travel_knowledge.json | classic_route | source | 0.0% |
 | travel_knowledge.json | classic_route | updated_at | 0.0% |
+| travel_knowledge.json | attraction | document_id | 0.0% |
+| travel_knowledge.json | attraction | document_type | 0.0% |
 | travel_knowledge.json | attraction | city | 100.0% |
 | travel_knowledge.json | attraction | name | 100.0% |
+| travel_knowledge.json | attraction | category | 0.0% |
 | travel_knowledge.json | attraction | opening_hours | 0.0% |
 | travel_knowledge.json | attraction | ticket_price | 0.0% |
 | travel_knowledge.json | attraction | address | 0.0% |
 | travel_knowledge.json | attraction | source | 0.0% |
 | travel_knowledge.json | attraction | updated_at | 0.0% |
+| travel_knowledge.json | user_plan | document_id | 0.0% |
+| travel_knowledge.json | user_plan | document_type | 0.0% |
 | travel_knowledge.json | user_plan | destination | 100.0% |
 | travel_knowledge.json | user_plan | days | 0.0% |
 | travel_knowledge.json | user_plan | preferences | 100.0% |
 | travel_knowledge.json | user_plan | source | 100.0% |
 | travel_knowledge.json | user_plan | updated_at | 0.0% |
+| travel_knowledge2.json | attraction | document_id | 0.0% |
+| travel_knowledge2.json | attraction | document_type | 0.0% |
 | travel_knowledge2.json | attraction | city | 100.0% |
 | travel_knowledge2.json | attraction | name | 100.0% |
+| travel_knowledge2.json | attraction | category | 100.0% |
 | travel_knowledge2.json | attraction | opening_hours | 100.0% |
 | travel_knowledge2.json | attraction | ticket_price | 100.0% |
 | travel_knowledge2.json | attraction | address | 0.0% |
 | travel_knowledge2.json | attraction | source | 0.0% |
 | travel_knowledge2.json | attraction | updated_at | 0.0% |
+| travel_knowledge2.json | route | document_id | 0.0% |
+| travel_knowledge2.json | route | document_type | 0.0% |
+| travel_knowledge2.json | route | destination | 100.0% |
+| travel_knowledge2.json | route | days | 100.0% |
+| travel_knowledge2.json | route | theme | 0.0% |
+| travel_knowledge2.json | route | source | 0.0% |
+| travel_knowledge2.json | route | updated_at | 0.0% |
+| travel_knowledge2.json | user_plan | document_id | 0.0% |
+| travel_knowledge2.json | user_plan | document_type | 0.0% |
 | travel_knowledge2.json | user_plan | destination | 100.0% |
 | travel_knowledge2.json | user_plan | days | 100.0% |
 | travel_knowledge2.json | user_plan | preferences | 0.0% |
@@ -114,7 +140,7 @@ Qdrant 在线，在线集合快照已成功读取。
 
 ## 首轮结论
 
-- 低于 80% 完整率的核心字段组合：`18` 个。
+- 低于 80% 完整率的核心字段组合：`34` 个。
 - `attractions_chunks.json` 主要保存百科文本和来源 URL，缺少开放时间、票价、地址和更新时间。
 - `travel_knowledge*.json` 字段更丰富，但样本规模小，不能代替实际 Qdrant 集合审计。
 - 静态关键词覆盖只用于发现明显缺口，正式判断需要标注文档 ID 后运行 Recall@K。

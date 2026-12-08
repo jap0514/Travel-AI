@@ -1,0 +1,100 @@
+{"id": "entity-001", "query_type": "entity", "query": "北京故宫博物院是什么地方？有什么核心特色？", "city": "北京", "collections": ["attractions"], "expected_info_points": ["故宫博物院", "历史文化"]}
+{"id": "entity-002", "query_type": "entity", "query": "北京八达岭长城是什么地方？有什么核心特色？", "city": "北京", "collections": ["attractions"], "expected_info_points": ["八达岭长城", "历史文化"]}
+{"id": "entity-003", "query_type": "entity", "query": "北京颐和园是什么地方？有什么核心特色？", "city": "北京", "collections": ["attractions"], "expected_info_points": ["颐和园", "自然风光"]}
+{"id": "entity-004", "query_type": "entity", "query": "上海外滩是什么地方？有什么核心特色？", "city": "上海", "collections": ["attractions"], "expected_info_points": ["外滩", "现代地标"]}
+{"id": "entity-005", "query_type": "entity", "query": "上海东方明珠是什么地方？有什么核心特色？", "city": "上海", "collections": ["attractions"], "expected_info_points": ["东方明珠", "现代地标"]}
+{"id": "entity-006", "query_type": "entity", "query": "上海迪士尼乐园是什么地方？有什么核心特色？", "city": "上海", "collections": ["attractions"], "expected_info_points": ["迪士尼乐园", "亲子乐园"]}
+{"id": "entity-007", "query_type": "entity", "query": "西安秦始皇兵马俑是什么地方？有什么核心特色？", "city": "西安", "collections": ["attractions"], "expected_info_points": ["秦始皇兵马俑", "历史文化"]}
+{"id": "entity-008", "query_type": "entity", "query": "西安大雁塔是什么地方？有什么核心特色？", "city": "西安", "collections": ["attractions"], "expected_info_points": ["大雁塔", "历史文化"]}
+{"id": "entity-009", "query_type": "entity", "query": "西安回民街是什么地方？有什么核心特色？", "city": "西安", "collections": ["attractions"], "expected_info_points": ["回民街", "美食体验"]}
+{"id": "entity-010", "query_type": "entity", "query": "杭州西湖是什么地方？有什么核心特色？", "city": "杭州", "collections": ["attractions"], "expected_info_points": ["西湖", "自然风光"]}
+{"id": "entity-011", "query_type": "entity", "query": "杭州灵隐寺是什么地方？有什么核心特色？", "city": "杭州", "collections": ["attractions"], "expected_info_points": ["灵隐寺", "历史文化"]}
+{"id": "entity-012", "query_type": "entity", "query": "成都宽窄巷子是什么地方？有什么核心特色？", "city": "成都", "collections": ["attractions"], "expected_info_points": ["宽窄巷子", "美食体验"]}
+{"id": "entity-013", "query_type": "entity", "query": "北京北京经典3日游包含哪些主要安排？", "city": "北京", "collections": ["classic_routes"], "expected_info_points": ["北京经典3日游", "3天"]}
+{"id": "entity-014", "query_type": "entity", "query": "西安西安历史深度4日游包含哪些主要安排？", "city": "西安", "collections": ["classic_routes"], "expected_info_points": ["西安历史深度4日游", "4天"]}
+{"id": "entity-015", "query_type": "entity", "query": "上海上海都市经典3日游包含哪些主要安排？", "city": "上海", "collections": ["classic_routes"], "expected_info_points": ["上海都市经典3日游", "3天"]}
+{"id": "entity-016", "query_type": "entity", "query": "杭州杭州西湖3日慢游包含哪些主要安排？", "city": "杭州", "collections": ["classic_routes"], "expected_info_points": ["杭州西湖3日慢游", "3天"]}
+{"id": "entity-017", "query_type": "entity", "query": "北京该行程包含哪些主要安排？", "city": "北京", "collections": ["user_plans"], "expected_info_points": ["该行程", "4天"]}
+{"id": "entity-018", "query_type": "entity", "query": "西安该行程包含哪些主要安排？", "city": "西安", "collections": ["user_plans"], "expected_info_points": ["该行程", "3天"]}
+{"id": "entity-019", "query_type": "entity", "query": "上海该行程包含哪些主要安排？", "city": "上海", "collections": ["user_plans"], "expected_info_points": ["该行程", "3天"]}
+{"id": "entity-020", "query_type": "entity", "query": "成都该行程包含哪些主要安排？", "city": "成都", "collections": ["user_plans"], "expected_info_points": ["该行程", "3天"]}
+{"id": "attribute-001", "query_type": "attribute", "query": "上海迪士尼乐园的开放时间是什么？", "city": "上海", "collections": ["attractions"], "expected_info_points": ["8:30-20:30"]}
+{"id": "attribute-002", "query_type": "attribute", "query": "西安秦始皇兵马俑的门票价格是什么？", "city": "西安", "collections": ["attractions"], "expected_info_points": ["120元"]}
+{"id": "attribute-003", "query_type": "attribute", "query": "西安大雁塔的建议游玩时长是什么？", "city": "西安", "collections": ["attractions"], "expected_info_points": ["2小时"]}
+{"id": "attribute-004", "query_type": "attribute", "query": "西安回民街的交通方式是什么？", "city": "西安", "collections": ["attractions"], "expected_info_points": ["地铁2号线钟楼站"]}
+{"id": "attribute-005", "query_type": "attribute", "query": "杭州西湖的适合人群是什么？", "city": "杭州", "collections": ["attractions"], "expected_info_points": ["全人群"]}
+{"id": "attribute-006", "query_type": "attribute", "query": "杭州灵隐寺的开放时间是什么？", "city": "杭州", "collections": ["attractions"], "expected_info_points": ["7:00-18:00"]}
+{"id": "attribute-007", "query_type": "attribute", "query": "成都宽窄巷子的门票价格是什么？", "city": "成都", "collections": ["attractions"], "expected_info_points": ["免费"]}
+{"id": "attribute-008", "query_type": "attribute", "query": "成都大熊猫繁育研究基地的建议游玩时长是什么？", "city": "成都", "collections": ["attractions"], "expected_info_points": ["3-4小时"]}
+{"id": "attribute-009", "query_type": "attribute", "query": "成都锦里的交通方式是什么？", "city": "成都", "collections": ["attractions"], "expected_info_points": ["地铁2号线春熙路站"]}
+{"id": "attribute-010", "query_type": "attribute", "query": "厦门鼓浪屿的适合人群是什么？", "city": "厦门", "collections": ["attractions"], "expected_info_points": ["情侣、亲子"]}
+{"id": "attribute-011", "query_type": "attribute", "query": "厦门曾厝垵的开放时间是什么？", "city": "厦门", "collections": ["attractions"], "expected_info_points": ["全天"]}
+{"id": "attribute-012", "query_type": "attribute", "query": "三亚亚龙湾的门票价格是什么？", "city": "三亚", "collections": ["attractions"], "expected_info_points": ["免费"]}
+{"id": "attribute-013", "query_type": "attribute", "query": "三亚天涯海角的建议游玩时长是什么？", "city": "三亚", "collections": ["attractions"], "expected_info_points": ["2-3小时"]}
+{"id": "attribute-014", "query_type": "attribute", "query": "丽江丽江古城的交通方式是什么？", "city": "丽江", "collections": ["attractions"], "expected_info_points": ["公交4路古城口站"]}
+{"id": "attribute-015", "query_type": "attribute", "query": "丽江玉龙雪山的适合人群是什么？", "city": "丽江", "collections": ["attractions"], "expected_info_points": ["年轻人"]}
+{"id": "attribute-016", "query_type": "attribute", "query": "西安大唐芙蓉园的开放时间是什么？", "city": "西安", "collections": ["attractions"], "expected_info_points": ["9:00-22:00"]}
+{"id": "attribute-017", "query_type": "attribute", "query": "上海陆家嘴的门票价格是什么？", "city": "上海", "collections": ["attractions"], "expected_info_points": ["免费（登塔另收）"]}
+{"id": "attribute-018", "query_type": "attribute", "query": "成都九寨沟的建议游玩时长是什么？", "city": "成都", "collections": ["attractions"], "expected_info_points": ["1-2天"]}
+{"id": "attribute-019", "query_type": "attribute", "query": "张家界张家界国家森林公园的交通方式是什么？", "city": "张家界", "collections": ["attractions"], "expected_info_points": ["张家界市中心乘公交"]}
+{"id": "attribute-020", "query_type": "attribute", "query": "黄山黄山的适合人群是什么？", "city": "黄山", "collections": ["attractions"], "expected_info_points": ["自然爱好者"]}
+{"id": "attribute-021", "query_type": "attribute", "query": "上海上海都市经典3日游是几天行程，风格是什么？", "city": "上海", "collections": ["classic_routes"], "expected_info_points": ["3", "都市经典"]}
+{"id": "attribute-022", "query_type": "attribute", "query": "杭州杭州西湖3日慢游是几天行程，风格是什么？", "city": "杭州", "collections": ["classic_routes"], "expected_info_points": ["3", "江南水乡"]}
+{"id": "attribute-023", "query_type": "attribute", "query": "成都成都美食文化3日游是几天行程，风格是什么？", "city": "成都", "collections": ["classic_routes"], "expected_info_points": ["3", "美食文化"]}
+{"id": "attribute-024", "query_type": "attribute", "query": "厦门厦门海岛文艺3日游是几天行程，风格是什么？", "city": "厦门", "collections": ["classic_routes"], "expected_info_points": ["3", "海岛文艺"]}
+{"id": "attribute-025", "query_type": "attribute", "query": "三亚三亚度假海岛4日游是几天行程，风格是什么？", "city": "三亚", "collections": ["classic_routes"], "expected_info_points": ["4", "度假海岛"]}
+{"id": "attribute-026", "query_type": "attribute", "query": "西安这条用户行程的总花费和亮点是什么？", "city": "西安", "collections": ["user_plans"], "expected_info_points": ["1200", "陕历博免费但需预约，藏品震撼；古城墙骑行2小时只要45元；大唐芙蓉园早上免费时段是惊喜。"]}
+{"id": "attribute-027", "query_type": "attribute", "query": "上海这条用户行程的总花费和亮点是什么？", "city": "上海", "collections": ["user_plans"], "expected_info_points": ["6000", "外滩夜景超出预期，迪士尼烟花很美，武康路梧桐大道拍了很多照片。"]}
+{"id": "attribute-028", "query_type": "attribute", "query": "成都这条用户行程的总花费和亮点是什么？", "city": "成都", "collections": ["user_plans"], "expected_info_points": ["2200", "小龙坎火锅超出预期，建设路小吃种类繁多，明婷饭店苍蝇馆子味道惊艳。"]}
+{"id": "attribute-029", "query_type": "attribute", "query": "杭州这条用户行程的总花费和亮点是什么？", "city": "杭州", "collections": ["user_plans"], "expected_info_points": ["1800", "西泠印社是文化宝藏，龙井村喝茶很惬意，美院象山校区的建筑超美。"]}
+{"id": "attribute-030", "query_type": "attribute", "query": "广州这条用户行程的总花费和亮点是什么？", "city": "广州", "collections": ["user_plans"], "expected_info_points": ["", ""]}
+{"id": "semantic-001", "query_type": "semantic", "query": "去成都想找美食体验类景点，类似宽窄巷子这样适合全人群的地方", "city": "成都", "collections": ["attractions"], "expected_info_points": ["美食体验", "全人群"]}
+{"id": "semantic-002", "query_type": "semantic", "query": "去成都想找亲子乐园类景点，类似大熊猫繁育研究基地这样适合亲子的地方", "city": "成都", "collections": ["attractions"], "expected_info_points": ["亲子乐园", "亲子"]}
+{"id": "semantic-003", "query_type": "semantic", "query": "去成都想找美食体验类景点，类似锦里这样适合全人群的地方", "city": "成都", "collections": ["attractions"], "expected_info_points": ["美食体验", "全人群"]}
+{"id": "semantic-004", "query_type": "semantic", "query": "去厦门想找历史文化类景点，类似鼓浪屿这样适合情侣、亲子的地方", "city": "厦门", "collections": ["attractions"], "expected_info_points": ["历史文化", "情侣、亲子"]}
+{"id": "semantic-005", "query_type": "semantic", "query": "去厦门想找美食体验类景点，类似曾厝垵这样适合文艺青年的地方", "city": "厦门", "collections": ["attractions"], "expected_info_points": ["美食体验", "文艺青年"]}
+{"id": "semantic-006", "query_type": "semantic", "query": "去三亚想找自然风光类景点，类似亚龙湾这样适合情侣、家庭的地方", "city": "三亚", "collections": ["attractions"], "expected_info_points": ["自然风光", "情侣、家庭"]}
+{"id": "semantic-007", "query_type": "semantic", "query": "去三亚想找现代地标类景点，类似天涯海角这样适合全人群的地方", "city": "三亚", "collections": ["attractions"], "expected_info_points": ["现代地标", "全人群"]}
+{"id": "semantic-008", "query_type": "semantic", "query": "去丽江想找历史文化类景点，类似丽江古城这样适合文艺青年的地方", "city": "丽江", "collections": ["attractions"], "expected_info_points": ["历史文化", "文艺青年"]}
+{"id": "semantic-009", "query_type": "semantic", "query": "去丽江想找自然风光类景点，类似玉龙雪山这样适合年轻人的地方", "city": "丽江", "collections": ["attractions"], "expected_info_points": ["自然风光", "年轻人"]}
+{"id": "semantic-010", "query_type": "semantic", "query": "去西安想找历史文化类景点，类似大唐芙蓉园这样适合文化爱好者的地方", "city": "西安", "collections": ["attractions"], "expected_info_points": ["历史文化", "文化爱好者"]}
+{"id": "semantic-011", "query_type": "semantic", "query": "去上海想找现代地标类景点，类似陆家嘴这样适合全人群的地方", "city": "上海", "collections": ["attractions"], "expected_info_points": ["现代地标", "全人群"]}
+{"id": "semantic-012", "query_type": "semantic", "query": "去成都想找自然风光类景点，类似九寨沟这样适合自然爱好者的地方", "city": "成都", "collections": ["attractions"], "expected_info_points": ["自然风光", "自然爱好者"]}
+{"id": "semantic-013", "query_type": "semantic", "query": "去张家界想找自然风光类景点，类似张家界国家森林公园这样适合自然爱好者的地方", "city": "张家界", "collections": ["attractions"], "expected_info_points": ["自然风光", "自然爱好者"]}
+{"id": "semantic-014", "query_type": "semantic", "query": "去黄山想找自然风光类景点，类似黄山这样适合自然爱好者的地方", "city": "黄山", "collections": ["attractions"], "expected_info_points": ["自然风光", "自然爱好者"]}
+{"id": "semantic-015", "query_type": "semantic", "query": "去桂林想找自然风光类景点，类似桂林漓江这样适合全人群的地方", "city": "桂林", "collections": ["attractions"], "expected_info_points": ["自然风光", "全人群"]}
+{"id": "semantic-016", "query_type": "semantic", "query": "去拉萨想找历史文化类景点，类似布达拉宫这样适合文化爱好者的地方", "city": "拉萨", "collections": ["attractions"], "expected_info_points": ["历史文化", "文化爱好者"]}
+{"id": "semantic-017", "query_type": "semantic", "query": "去拉萨想找历史文化类景点，类似大昭寺这样适合文化爱好者的地方", "city": "拉萨", "collections": ["attractions"], "expected_info_points": ["历史文化", "文化爱好者"]}
+{"id": "semantic-018", "query_type": "semantic", "query": "去南京想找历史文化类景点，类似夫子庙秦淮河这样适合全人群的地方", "city": "南京", "collections": ["attractions"], "expected_info_points": ["历史文化", "全人群"]}
+{"id": "semantic-019", "query_type": "semantic", "query": "去南京想找历史文化类景点，类似中山陵这样适合全人群的地方", "city": "南京", "collections": ["attractions"], "expected_info_points": ["历史文化", "全人群"]}
+{"id": "semantic-020", "query_type": "semantic", "query": "去长沙想找历史文化类景点，类似岳麓书院这样适合文化爱好者的地方", "city": "长沙", "collections": ["attractions"], "expected_info_points": ["历史文化", "文化爱好者"]}
+{"id": "semantic-021", "query_type": "semantic", "query": "杭州想要江南水乡风格，安排3天怎么玩", "city": "杭州", "collections": ["classic_routes"], "expected_info_points": ["江南水乡", "3"]}
+{"id": "semantic-022", "query_type": "semantic", "query": "成都想要美食文化风格，安排3天怎么玩", "city": "成都", "collections": ["classic_routes"], "expected_info_points": ["美食文化", "3"]}
+{"id": "semantic-023", "query_type": "semantic", "query": "厦门想要海岛文艺风格，安排3天怎么玩", "city": "厦门", "collections": ["classic_routes"], "expected_info_points": ["海岛文艺", "3"]}
+{"id": "semantic-024", "query_type": "semantic", "query": "三亚想要度假海岛风格，安排4天怎么玩", "city": "三亚", "collections": ["classic_routes"], "expected_info_points": ["度假海岛", "4"]}
+{"id": "semantic-025", "query_type": "semantic", "query": "丽江想要古城雪山风格，安排3天怎么玩", "city": "丽江", "collections": ["classic_routes"], "expected_info_points": ["古城雪山", "3"]}
+{"id": "semantic-026", "query_type": "semantic", "query": "参考一个上海情侣蜜月用户行程，重点看体验亮点和踩坑", "city": "上海", "collections": ["user_plans"], "expected_info_points": ["外滩夜景超出预期，迪士尼烟花很美，武康路梧桐大道拍了很多照片。", "迪士尼只玩了一天不够，应该买二日票；黄浦江游船可以晚上看两岸灯光更浪漫。"]}
+{"id": "semantic-027", "query_type": "semantic", "query": "参考一个成都美食探店用户行程，重点看体验亮点和踩坑", "city": "成都", "collections": ["user_plans"], "expected_info_points": ["小龙坎火锅超出预期，建设路小吃种类繁多，明婷饭店苍蝇馆子味道惊艳。", "火锅吃太多应该搭配茶馆解腻；早上应该去人民公园喝茶才地道；冒菜一定要选冷锅。"]}
+{"id": "semantic-028", "query_type": "semantic", "query": "参考一个杭州文艺青年用户行程，重点看体验亮点和踩坑", "city": "杭州", "collections": ["user_plans"], "expected_info_points": ["西泠印社是文化宝藏，龙井村喝茶很惬意，美院象山校区的建筑超美。", "西湖只玩一天没骑自行车环湖；龙井村买茶要货比三家；应该多去几个美术馆。"]}
+{"id": "semantic-029", "query_type": "semantic", "query": "参考一个广州美食用户行程，重点看体验亮点和踩坑", "city": "广州", "collections": ["user_plans"], "expected_info_points": ["", ""]}
+{"id": "semantic-030", "query_type": "semantic", "query": "参考一个深圳文化游用户行程，重点看体验亮点和踩坑", "city": "深圳", "collections": ["user_plans"], "expected_info_points": ["", ""]}
+{"id": "multi-hop-001", "query_type": "multi_hop", "query": "三亚行程中想结合亚龙湾的体验，并参考天涯海角怎么安排？", "city": "三亚", "collections": ["attractions"], "expected_info_points": ["亚龙湾", "天涯海角"]}
+{"id": "multi-hop-002", "query_type": "multi_hop", "query": "上海行程中想结合外滩的体验，并参考东方明珠怎么安排？", "city": "上海", "collections": ["attractions"], "expected_info_points": ["外滩", "东方明珠"]}
+{"id": "multi-hop-003", "query_type": "multi_hop", "query": "上海行程中想结合迪士尼乐园的体验，并参考陆家嘴怎么安排？", "city": "上海", "collections": ["attractions"], "expected_info_points": ["迪士尼乐园", "陆家嘴"]}
+{"id": "multi-hop-004", "query_type": "multi_hop", "query": "上海行程中想结合上海都市经典3日游的体验，并参考行程怎么安排？", "city": "上海", "collections": ["classic_routes", "user_plans"], "expected_info_points": ["上海都市经典3日游", "行程"]}
+{"id": "multi-hop-005", "query_type": "multi_hop", "query": "丽江行程中想结合丽江古城的体验，并参考玉龙雪山怎么安排？", "city": "丽江", "collections": ["attractions"], "expected_info_points": ["丽江古城", "玉龙雪山"]}
+{"id": "multi-hop-006", "query_type": "multi_hop", "query": "北京行程中想结合故宫博物院的体验，并参考八达岭长城怎么安排？", "city": "北京", "collections": ["attractions"], "expected_info_points": ["故宫博物院", "八达岭长城"]}
+{"id": "multi-hop-007", "query_type": "multi_hop", "query": "北京行程中想结合颐和园的体验，并参考北京经典3日游怎么安排？", "city": "北京", "collections": ["attractions", "classic_routes"], "expected_info_points": ["颐和园", "北京经典3日游"]}
+{"id": "multi-hop-008", "query_type": "multi_hop", "query": "南京行程中想结合夫子庙秦淮河的体验，并参考中山陵怎么安排？", "city": "南京", "collections": ["attractions"], "expected_info_points": ["夫子庙秦淮河", "中山陵"]}
+{"id": "multi-hop-009", "query_type": "multi_hop", "query": "厦门行程中想结合鼓浪屿的体验，并参考曾厝垵怎么安排？", "city": "厦门", "collections": ["attractions"], "expected_info_points": ["鼓浪屿", "曾厝垵"]}
+{"id": "multi-hop-010", "query_type": "multi_hop", "query": "大理行程中想结合洱海的体验，并参考苍山怎么安排？", "city": "大理", "collections": ["attractions"], "expected_info_points": ["洱海", "苍山"]}
+{"id": "multi-hop-011", "query_type": "multi_hop", "query": "广州行程中想结合长隆野生动物世界的体验，并参考上下九步行街怎么安排？", "city": "广州", "collections": ["attractions"], "expected_info_points": ["长隆野生动物世界", "上下九步行街"]}
+{"id": "multi-hop-012", "query_type": "multi_hop", "query": "广州行程中想结合陈家祠（广东民间工艺博物馆）的体验，并参考南信双皮奶怎么安排？", "city": "广州", "collections": ["attractions"], "expected_info_points": ["陈家祠（广东民间工艺博物馆）", "南信双皮奶"]}
+{"id": "multi-hop-013", "query_type": "multi_hop", "query": "广州行程中想结合炳胜品味的体验，并参考北京路步行街怎么安排？", "city": "广州", "collections": ["attractions"], "expected_info_points": ["炳胜品味", "北京路步行街"]}
+{"id": "multi-hop-014", "query_type": "multi_hop", "query": "广州行程中想结合中山纪念堂的体验，并参考沙面岛怎么安排？", "city": "广州", "collections": ["attractions"], "expected_info_points": ["中山纪念堂", "沙面岛"]}
+{"id": "multi-hop-015", "query_type": "multi_hop", "query": "广州行程中想结合点都德的体验，并参考石室圣心大教堂怎么安排？", "city": "广州", "collections": ["attractions"], "expected_info_points": ["点都德", "石室圣心大教堂"]}
+{"id": "multi-hop-016", "query_type": "multi_hop", "query": "广州行程中想结合越秀公园的体验，并参考广东省博物馆怎么安排？", "city": "广州", "collections": ["attractions"], "expected_info_points": ["越秀公园", "广东省博物馆"]}
+{"id": "multi-hop-017", "query_type": "multi_hop", "query": "广州行程中想结合陶陶居（第十甫路总店）的体验，并参考银记肠粉怎么安排？", "city": "广州", "collections": ["attractions"], "expected_info_points": ["陶陶居（第十甫路总店）", "银记肠粉"]}
+{"id": "multi-hop-018", "query_type": "multi_hop", "query": "广州行程中想结合广州塔（小蛮腰）的体验，并参考广州经典3日游怎么安排？", "city": "广州", "collections": ["attractions", "classic_routes"], "expected_info_points": ["广州塔（小蛮腰）", "广州经典3日游"]}
+{"id": "multi-hop-019", "query_type": "multi_hop", "query": "成都行程中想结合宽窄巷子的体验，并参考大熊猫繁育研究基地怎么安排？", "city": "成都", "collections": ["attractions"], "expected_info_points": ["宽窄巷子", "大熊猫繁育研究基地"]}
+{"id": "multi-hop-020", "query_type": "multi_hop", "query": "成都行程中想结合锦里的体验，并参考九寨沟怎么安排？", "city": "成都", "collections": ["attractions"], "expected_info_points": ["锦里", "九寨沟"]}

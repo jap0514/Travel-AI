@@ -22,10 +22,30 @@ SAMPLE_QUERIES = EVALUATION_ROOT / "datasets" / "rag_sample_queries_v1.jsonl"
 COLLECTIONS = ("attractions", "classic_routes", "user_plans")
 
 FIELD_RULES = {
-    "attraction": ["city", "name", "opening_hours", "ticket_price", "address", "source", "updated_at"],
+    "attraction": [
+        "document_id",
+        "document_type",
+        "city",
+        "name",
+        "category",
+        "opening_hours",
+        "ticket_price",
+        "address",
+        "source",
+        "updated_at",
+    ],
     "attraction_chunk": ["city", "title", "content", "source_url", "opening_hours", "ticket_price", "updated_at"],
-    "classic_route": ["destination", "days", "theme", "source", "updated_at"],
-    "user_plan": ["destination", "days", "preferences", "source", "updated_at"],
+    "route": ["document_id", "document_type", "destination", "days", "theme", "source", "updated_at"],
+    "classic_route": ["document_id", "document_type", "destination", "days", "theme", "source", "updated_at"],
+    "user_plan": [
+        "document_id",
+        "document_type",
+        "destination",
+        "days",
+        "preferences",
+        "source",
+        "updated_at",
+    ],
 }
 
 
@@ -187,7 +207,7 @@ def source_metrics(source: dict[str, Any]) -> dict[str, Any]:
 def qdrant_metrics(snapshot: dict[str, Any]) -> list[dict[str, Any]]:
     record_types = {
         "attractions": "attraction",
-        "classic_routes": "classic_route",
+        "classic_routes": "route",
         "user_plans": "user_plan",
     }
     results = []
