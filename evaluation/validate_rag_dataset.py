@@ -50,6 +50,20 @@ def main() -> int:
         "multi_hop": 20,
     }
     assert all(item["relevant_docs"] for item in labels)
+    query_by_id = {item["id"]: item for item in queries}
+    for label in labels:
+        query = query_by_id[label["id"]]
+        relevant_ids = set()
+        for relevant in label["relevant_docs"]:
+            collection = relevant["collection"]
+            document_id = relevant["document_id"]
+            assert collection in query["collections"]
+            assert document_id.startswith(f"{collection}:")
+            assert relevant["point_id"] not in (None, "")
+            assert isinstance(relevant["grade"], int)
+            assert 1 <= relevant["grade"] <= 3
+            assert document_id not in relevant_ids
+            relevant_ids.add(document_id)
     print(json.dumps({
         "queries": len(queries),
         "labels": len(labels),

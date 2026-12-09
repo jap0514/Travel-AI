@@ -23,7 +23,8 @@
   },
   "models": {
     "embedding": "paraphrase-multilingual-MiniLM-L12-v2",
-    "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "reranker_status": "historical_english_model_before_multilingual_fix"
   },
   "run": {
     "modes": ["dense", "bm25", "rrf", "rerank"],
@@ -38,5 +39,11 @@
     "bm25": "evaluation/results/rag_r2.csv",
     "rrf": "evaluation/results/rag_r3.csv",
     "rerank": "evaluation/results/rag_r4.csv"
-  }
+  },
+  "known_limitations": [
+    "R2 contains dynamically added attraction points without text sparse vectors.",
+    "R4 used an English MS MARCO reranker and must be rerun with the configured multilingual model.",
+    "The run predates the qdrant-client 1.13.2 environment pin."
+  ],
+  "rerun_required": true
 }

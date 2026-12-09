@@ -60,6 +60,26 @@ class Settings:   # 将配置封装成一个类，便于统一管理和引用。
     # Qdrant
     QDRANT_HOST: str = os.getenv("QDRANT_HOST", "localhost")
     QDRANT_PORT: int = int(os.getenv("QDRANT_PORT", "6333"))
+    QDRANT_CLIENT_TARGET_VERSION: str = os.getenv(
+        "QDRANT_CLIENT_TARGET_VERSION",
+        "1.13.2",
+    )
+
+    # RAG reranking
+    RAG_EMBEDDING_MODEL: str = os.getenv(
+        "RAG_EMBEDDING_MODEL",
+        "paraphrase-multilingual-MiniLM-L12-v2",
+    )
+    RAG_RERANK_MODEL: str = os.getenv(
+        "RAG_RERANK_MODEL",
+        "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+    )
+    RAG_RERANK_ENABLED: bool = os.getenv("RAG_RERANK_ENABLED", "false").lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
 
     # Mem0 配置 - 适配通义千问 Dashscope（已修复字段问题）
     MEM0_CONFIG: dict = {
@@ -94,6 +114,9 @@ class Settings:   # 将配置封装成一个类，便于统一管理和引用。
     # 心知天气配置
     XINZHI_WEATHER_API_KEY: str = os.getenv("XINZHI_WEATHER_API_KEY", "")
     XINZHI_WEATHER_BASE_URL: str = "https://api.seniverse.com/v3/weather"
+
+    # 高德地图
+    GAODE_MAP_API_KEY: str = os.getenv("GAODE_MAP_API_KEY", "")
 
     # MCP 工具服务器（可选）
     MCP_SESSION_CONCURRENCY: int = int(os.getenv("MCP_SESSION_CONCURRENCY", "4"))

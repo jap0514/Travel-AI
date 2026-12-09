@@ -65,7 +65,10 @@ Copy-Item .env.example .env
 | `REDIS_URL` | Python Redis 连接 URL |
 | `ROCKETMQ_NAMESRV` | RocketMQ NameServer |
 | `QDRANT_HOST` / `QDRANT_PORT` | Qdrant 地址 |
+| `QDRANT_CLIENT_TARGET_VERSION` | 与线上服务对齐的 `qdrant-client` 版本，默认 1.13.2 |
 | `RAG_EMBEDDING_MODEL` | RAG Embedding 模型 |
+| `RAG_RERANK_MODEL` | 重排模型；默认使用多语 CrossEncoder |
+| `RAG_RERANK_ENABLED` | 是否启用重排，默认关闭，需经 RAG 评测确认收益 |
 | `MQ_SIGN_SECRET` | 必须与 Java 的 `SIGN_SECRET` 一致 |
 | `GAODE_MAP_API_KEY` | 高德地图 API Key |
 | `XINZHI_WEATHER_API_KEY` | 心知天气 API Key |

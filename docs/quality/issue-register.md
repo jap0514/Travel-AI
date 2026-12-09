@@ -1,6 +1,6 @@
 # 问题台账
 
-最后更新：2026-12-07，Asia/Shanghai
+最后更新：2026-12-08，Asia/Shanghai
 
 | ID | 严重级别 | 状态 | 问题 | 解决方案 |
 |---|---|---|---|---|
@@ -10,7 +10,7 @@
 | ISS-004 | P0 | resolved | 全局 `Semaphore(1)` 串行化所有会话 | 改为按 `session_id` 创建并发上限为 4 的会话级信号量 |
 | ISS-005 | P0 | resolved | `chat_message.content` 为 `TEXT`，长 AI 回复有落库失败风险 | 迁移为 `LONGTEXT`；应用层增加 `CHAT_CONTENT_MAX_LENGTH=1000000` 截断和告警日志 |
 | ISS-006 | P1 | in_progress | 完整规划快路径 P95 68.0 秒，仍高于 60 秒目标 | 继续优化 Researcher/Planner 长尾，并评估更快模型分级 |
-| ISS-007 | P1 | open | Qdrant 多数字段来源、更新时间和部分业务字段缺失 | 第 3 周统一 schema、补齐元数据并重跑质量报告 |
+| ISS-007 | P1 | resolved | Qdrant 多数字段来源、更新时间和部分业务字段缺失 | 统一 schema、补齐稳定 ID、来源、更新时间、主题和偏好，并完成线上质量报告 |
 | ISS-008 | P1 | accepted | 登录、下单、历史记录无法自动验收 | 需要有效微信 code、JWT 和房型测试数据；保留为人工验收项 |
 | ISS-009 | P2 | in_progress | Python 服务模块导入到端口就绪耗时较长 | 已增加 `/health` 和 `/health/ready`；后续补启动阶段计时并拆分 MCP/Langfuse 初始化 |
 | ISS-010 | P0 | resolved | `hotel_search` 成功拿到响应后日志引用未定义变量 `hotel` | 统一变量为 `hotels`；抽取纯响应解析函数并增加成功/错误响应测试 |
@@ -21,10 +21,13 @@
 | ISS-015 | P0 | resolved | 结构化 Planner 首次调用缺少 "json" 字样，被供应商拒绝 | 在提示词中显式要求 JSON；runner 优先保留真实 API 错误 |
 | ISS-016 | P0 | resolved | 结构化 Planner 因 `theme` 缺失和 `notes` 数组类型导致校验失败 | 放宽常见模型输出差异；保留 Markdown 回退；限制输出长度 |
 | ISS-017 | P1 | resolved | 30 条基线运行中上游模型连接中断，26 条被标记 blocked | 保留中断数据；runner 增加重试与指数退避，重跑后 30/30 成功 |
-| ISS-018 | P1 | open | attractions 地址字段完整率仍为 27.27% | 第 5 周从可靠来源补齐或标注人工核验，不用占位文本伪造 |
-| ISS-019 | P1 | accepted | CrossEncoder 重排未优于纯稠密，P95 延迟约为 R1 的 2.6 倍 | 保留实验开关，但当前不作为默认检索路径；后续调整候选和训练语料再评估 |
-| ISS-020 | P1 | open | 当前 100 条标签由线上 payload 确定性生成，缺少独立人工复核 | 第 5 周人工抽检并记录标签一致性 |
-| ISS-021 | P2 | open | Qdrant 客户端 1.18 与线上服务 1.13.2 版本跨度较大 | 正式实验前统一客户端与服务端版本并重跑关键审计 |
+| ISS-018 | P1 | in_progress | attractions 地址字段完整率仍为 27.27% | 已加入显式地址提取与高德 POI 校验工具；Qdrant 和生产网络恢复后执行 dry-run、人工抽查再应用 |
+| ISS-019 | P1 | in_progress | CrossEncoder 重排未优于纯稠密，P95 延迟约为 R1 的 2.6 倍 | 已确认旧实验使用英文模型；生产默认关闭重排并切换多语模型，待统一重跑后决定是否启用 |
+| ISS-020 | P1 | in_progress | 当前 100 条标签由线上 payload 确定性生成，缺少独立人工复核 | 已生成每类 10 条查询的复核包和机器一致性报告；独立复核人仍需填写 50 条文档标签结论 |
+| ISS-021 | P2 | in_progress | Qdrant 客户端 1.18 与线上服务 1.13.2 版本跨度较大 | `requirements.txt` 已锁定 1.13.2；当前环境和线上 V1-R4 结果尚未用锁定版本重建 |
+| ISS-022 | P0 | resolved | 高德 API Key 仍硬编码在 `gaode_map.py` | 移除源码密钥，改由 `GAODE_MAP_API_KEY` 环境变量注入；缺失时安全跳过外部调用 |
+| ISS-023 | P0 | in_progress | BM25 多跳 Recall@5 仅 0.600，8 条广州多跳查询全部零召回 | 动态 `add_knowledge` 只写稠密向量；已修复写入路径并增加稀疏向量回填脚本，待在线回填后重跑 R2/R3/R4 |
+| ISS-024 | P2 | resolved | R1-R4 汇总缺少标准差，失败案例不足每组 5 条 | 从原始 query×repeat 结果重算均值/标准差，并按最差 nDCG 为每组固定输出 5 条案例 |
 
 完整优化过程和配置见
 [`evaluation/reports/planning_performance_optimization.md`](../../evaluation/reports/planning_performance_optimization.md)。
@@ -61,11 +64,22 @@
 
 - `evaluation/reports/rag_quality.md`
 - `attractions.address` 完整率为 27.27%。
+- 2026-12-08 复核时 `192.168.71.140:6333` 端口不可达，无法直接写入线上集合。
 
 **解决方案**
 
 - 保持 `address_status=missing`，不写入虚假地址。
-- 后续从可靠结构化来源补齐地址并记录来源和更新时间。
+- 新增 `scripts/backfill_attraction_addresses.py`。
+- 默认 dry-run；仅接受文档中明确标注的 `地址:` 字段或高德 POI 的城市与名称双重匹配。
+- 写入时记录 `address_source`、`address_source_url`、`address_verified_at`、置信度和外部 POI ID。
+- 地址仍缺失时保留 `missing`，不做模型推测。
+- 离线规则回归已从 155 条本地 chunk 中识别 6 个显式地址；线上点与 chunk 的映射仍需人工确认。
+
+**验证标准**
+
+- dry-run 报告列出候选、来源、置信度和 unresolved 原因。
+- 人工抽查通过后才允许 `--apply`。
+- 应用后重跑 `audit_rag.py`，地址完整率至少达到 80%。
 
 ## ISS-019 重排收益为负
 
@@ -74,12 +88,18 @@
 - `evaluation/results/rag_r1_r4.csv`
 - R1 纯稠密：nDCG@10 0.927，P95 104.7 ms。
 - R4 重排：nDCG@10 0.859，P95 274.5 ms。
+- 旧 R4 使用的是英文 `cross-encoder/ms-marco-MiniLM-L-6-v2`，与中文旅游语料不匹配。
 
-**决策**
+**解决方案**
 
-- 当前生产默认继续优先使用稠密或 RRF。
-- 保留 CrossEncoder 实验模式，不删除实现。
-- 后续先复核标签和候选集，再判断是否需要领域重排模型。
+- `RAG_RERANK_ENABLED` 默认 `false`，生产不再默认执行未验证的负收益重排。
+- 默认模型改为 `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`。
+- 保留 R1-R4 执行器，统一环境并回填稀疏向量后重跑，再决定是否启用。
+
+**当前状态**
+
+- 代码修复完成，旧 R4 数据仅保留为历史基线。
+- 多语模型尚未下载和重跑，因此本问题不能提前标记 resolved。
 
 ## ISS-020 标签独立性
 
@@ -87,6 +107,8 @@
 
 - `evaluation/datasets/rag_queries.jsonl`
 - `evaluation/datasets/rag_labels.jsonl`
+- `evaluation/datasets/rag_label_review.csv`
+- `evaluation/reports/rag_label_audit.md`
 
 **风险**
 
@@ -94,8 +116,15 @@
 
 **解决方案**
 
-- 第 5 周人工抽检每类至少 10 条。
-- 记录修改前标签、修改理由和一致性结果。
+- 每类均匀抽取 10 条查询，共 40 条查询、50 条文档标签。
+- 机器检查文档 ID 前缀、集合归属、point ID、grade 和期望信息点结构。
+- 复核包保留 `reviewer`、`review_status`、`review_notes`、`reviewed_at` 字段。
+- 重跑脚本会保留已有复核字段，避免覆盖人工结论。
+
+**验证结果**
+
+- 机器一致性失败为 0。
+- 已完成人工确认仍为 0；不得将机器检查表述为人工验收。
 
 ## ISS-021 Qdrant 版本不匹配
 
@@ -110,8 +139,84 @@
 
 **解决方案**
 
-- 将 Python `qdrant-client` 固定到与服务端兼容的 1.13 系列。
+- 已将 `requirements.txt` 固定为 `qdrant-client==1.13.2`。
+- 新增 `QDRANT_CLIENT_TARGET_VERSION=1.13.2`，用于环境核验和论文记录。
 - 升级服务端后，重新运行 metadata 校验和 R1-R4 基线。
+
+**当前状态**
+
+- 当前开发环境仍安装 1.18.0，且外部包源不可达；尚未完成实际降级验证。
+- 正式重跑前必须确认 `importlib.metadata.version("qdrant-client") == "1.13.2"`。
+
+## ISS-022 高德密钥硬编码
+
+**证据**
+
+- `app/utils/gaode_map.py` 曾直接保存真实 API Key。
+- 通用密钥扫描未在修复后继续发现同类硬编码。
+
+**影响**
+
+- 密钥会随 Git 历史和远程仓库泄露，任何克隆者都可调用或滥用配额。
+
+**解决方案**
+
+- 删除源码常量，统一从 `settings.GAODE_MAP_API_KEY` 读取。
+- `.env.example` 只保留占位符。
+- Key 缺失时记录警告并跳过外部地图调用。
+
+**后续安全动作**
+
+- 应立即在控制台轮换曾进入 Git 历史的高德 Key。
+- 轮换不依赖代码合并，不能因为已删除源码字符串而省略。
+
+## ISS-023 BM25 多跳零召回
+
+**证据**
+
+- R2 多跳 Recall@5 为 0.600。
+- 8 条零召回查询全部位于广州，命中文档均为 UUID point ID。
+- 同一批文档在 R1 稠密检索中可命中。
+- `add_knowledge` 使用裸 dense vector 写入，没有携带 `text` sparse vector。
+
+**根因**
+
+- 初始批量导入创建了稠密与 `text` 稀疏向量。
+- 后续通过 MCP `add_knowledge` 动态添加的 15 条知识只写入稠密向量。
+- Qdrant 在使用 `using="text"` 做 BM25 检索时会跳过这些缺失稀疏向量的点，因此广州多跳查询无法召回。
+
+**解决方案**
+
+- 抽出 `app/rag/sparse.py`，统一查询端和文档端的分词、CRC 索引与 BM25 计算。
+- `add_knowledge` 和 `update_knowledge` 同步写入 `{"": dense, "text": sparse}`。
+- `update_knowledge` 在写入前读取原记录，并同时重建 dense 与 sparse，避免更新后再次产生不完整向量。
+- 新增 `scripts/rebuild_sparse_vectors.py`，默认 dry-run，仅补齐缺失或指定强制的 `text` 向量。
+- R1-R4 runner 增加预检：存在缺失稀疏向量或客户端版本不符时默认拒绝运行，避免静默产出失真指标。
+
+**验收标准**
+
+- 回填脚本报告 `missing_sparse_before > 0` 且应用后重新审计为 0。
+- R2 广州 8 条多跳查询不再为空召回。
+- R2 多跳 Recall@5 明显高于 0.600；R3/R4 使用同一向量版本重跑。
+
+## ISS-024 验收报告缺少标准差和案例覆盖
+
+**证据**
+
+- 旧 `rag_r1_r4.csv` 只有指标均值和 P95，没有标准差。
+- 旧报告只筛选 `MRR < 0.5`，无法保证四个模式各有 5 条失败案例。
+
+**解决方案**
+
+- 从 `rag_r1.csv` 至 `rag_r4.csv` 的原始 query×repeat 数据重算汇总。
+- 指标标准差按三次重复的均值计算，报告中显示为 `mean ± std`。
+- 每组按最差 nDCG@10、MRR@10、Recall@5 固定选择 5 条。
+- 新运行的 `run_rag_eval.py` 也直接输出标准差字段。
+
+**验证结果**
+
+- `rag_r1_r4.csv` 已包含全部指标的 `_std` 列。
+- `rag_r1_r4_report.json` 的 failures 中 R1、R2、R3、R4 各 5 条。
 
 ## ISS-001 酒店工具契约错误
 

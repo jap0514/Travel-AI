@@ -13,13 +13,11 @@
 使用高德地图Web服务API：https://lbs.amap.com/
 """
 import requests
-import math
-import json
 from typing import Optional
 from app.config.logger import logger
+from app.config.settings import settings
 
-# 高德 API 配置
-GAODE_API_KEY = "f8ae6ab929cf3829e036c87c620ef804"  # 高德地图API Key
+# 高德 API 地址
 GEOCODE_URL = "https://restapi.amap.com/v3/geocode/geo"  # 地理编码API（地址→坐标）
 DIRECTION_URL = "https://restapi.amap.com/v5/direction"  # 路线规划API
 
@@ -33,7 +31,7 @@ class GaodeMapTools:
         Args:
             api_key: 高德API Key，默认使用全局配置的Key
         """
-        self.api_key = api_key or GAODE_API_KEY
+        self.api_key = api_key or settings.GAODE_MAP_API_KEY
 
     # ============================================================
     # 地址解析
@@ -60,6 +58,9 @@ class GaodeMapTools:
             }
             失败返回 None
         """
+        if not self.api_key:
+            logger.warning("高德地图 API Key 未配置，跳过地址解析")
+            return None
         try:
             # 构造API请求参数
             params = {
@@ -165,6 +166,9 @@ class GaodeMapTools:
             }
             失败返回 None
         """
+        if not self.api_key:
+            logger.warning("高德地图 API Key 未配置，跳过驾车路线规划")
+            return None
         try:
             # 构造API请求参数
             params = {
@@ -223,6 +227,9 @@ class GaodeMapTools:
         Returns:
             同 driving_route，返回步行路线信息
         """
+        if not self.api_key:
+            logger.warning("高德地图 API Key 未配置，跳过步行路线规划")
+            return None
         try:
             params = {
                 "key": self.api_key,
@@ -270,6 +277,9 @@ class GaodeMapTools:
         Returns:
             公交路线信息
         """
+        if not self.api_key:
+            logger.warning("高德地图 API Key 未配置，跳过公交路线规划")
+            return None
         try:
             params = {
                 "key": self.api_key,

@@ -41,7 +41,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m compileall -q app web_app.py main.py ../../evaluation
-      - run: python -m pip install pytest
+      - run: python -m pip install pytest jsonschema
       - run: python -m pytest -q tests
 
   frontend:

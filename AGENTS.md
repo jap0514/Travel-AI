@@ -34,6 +34,8 @@ Before working in this directory:
 7. Distinguish verified facts from proposals and future plans.
 8. Keep project-specific implementation details in the relevant subproject rather
    than turning this file into a second codebase.
+9. After completing and verifying each two-week milestone batch, create a focused
+   local commit. Do not push unless the user explicitly requests it.
 
 ## Project Context
 
@@ -361,7 +363,7 @@ Outstanding research work:
   - Later three-sample and 30-sample runs superseded that provisional status and
     validated the structured-output path; manual itinerary-quality scoring remains
     outstanding.
-- Repository publish follow-up, in progress at 2026-12-08 02:30:
+- Repository publish follow-up, completed on 2026-12-08:
   - The user requested that the accumulated project work be committed and pushed to the
     remote repository.
   - The thread fetched the remote, audited 128 untracked files, checked for files over
@@ -370,14 +372,17 @@ Outstanding research work:
   - The changes were split conceptually into three commits: repository baseline,
     backend/runtime repairs, and evaluation plus graduation-design documents.
   - The first commit completed locally as `ac7d051 chore(repo): establish engineering
-    baseline`. At synchronization time, `main` was ahead of `origin/main` by one commit,
-    while the remote still pointed to `ce14997`.
-  - The second commit group was staged and the Python service was temporarily stopped
-    to avoid a Mem0 file lock during Git operations. The service restart, remaining
-    commits, and push were still pending.
-  - Caution: the staged runtime `mem0_qdrant_db/collection/travel_memories/storage.sqlite`
-    modification should be reviewed and excluded before committing because generated
-    memory data is not appropriate repository content.
+    baseline`.
+  - The backend/runtime repairs were committed as
+    `a0a3956 feat(platform): harden services and optimize planning`; evaluation, issue
+    records, and graduation-design materials were committed as
+    `e55efd7 docs(evaluation): add auditable baselines and project plans`.
+  - Generated Mem0/Qdrant data, the performance report, and the private WeChat project
+    config were removed from the Git index while remaining locally.
+  - The three commits were pushed as `ce14997..e55efd7`. The Python service was
+    restarted and reached `ready`; Java, MySQL, Redis, and Elasticsearch were `UP`.
+  - Immediately after the push, the worktree was clean and `main` matched
+    `origin/main`.
 - Third- and fourth-week RAG execution, 2026-12-08:
   - Added a unified RAG document schema, metadata normalization helpers, and a
     repeatable `scripts/enrich_metadata.py` workflow with dry-run and apply modes.
@@ -398,8 +403,50 @@ Outstanding research work:
     and recorded the negative reranking result as ISS-019 instead of hiding it.
   - Added RAG quality, R1-R4, and third/fourth-week acceptance reports plus issue
     entries for address completeness and the need for independent label review.
+- Third- and fourth-week issue remediation follow-up, 2026-12-08:
+  - Investigated the R2 multi-hop Recall@5 of 0.600. All eight zero-recall cases were
+    Guangzhou UUID documents, while the same documents were retrievable by dense search.
+    Root cause: MCP `add_knowledge` stored only a dense vector for dynamically added
+    knowledge, so Qdrant BM25 searches skipped those points.
+  - Added shared `app/rag/sparse.py`; fixed `add_knowledge` and `update_knowledge` to
+    write dense plus `text` sparse vectors and added `scripts/rebuild_sparse_vectors.py`
+    for dry-run/apply backfill. The R1-R4 runner now refuses to evaluate missing sparse
+    coverage or a Qdrant client version other than 1.13.2 unless explicitly overridden.
+  - Found and removed a real hard-coded Gaode API key from `gaode_map.py`. The key now
+    comes only from `GAODE_MAP_API_KEY`; the exposed key still requires rotation in the
+    Gaode console because Git history retains earlier revisions.
+  - Added traceable attraction-address tooling. It extracts only explicit labelled
+    addresses or city/name-verified Gaode POIs and records provenance, confidence, time,
+    and coordinates. Offline extraction found 6 explicit addresses in 155 local chunks;
+    no online address was written because the Qdrant port was unavailable.
+  - Added a 40-query/50-label independent review packet and machine consistency audit.
+    All 50 labels passed structural checks, while zero human-review decisions have been
+    recorded, so ISS-020 remains open.
+  - Changed reranking to a multilingual model and made it disabled by default until a
+    fresh evaluation proves a gain. Pinned `qdrant-client==1.13.2`, regenerated R1-R4
+    summaries with standard deviations, and fixed the report to include five failure
+    cases per mode.
+  - Verification: Python syntax compilation passed; 30 unit tests passed; dataset and
+    JSON validation passed; the updated problem register and week 3/4 acceptance report
+    distinguish completed code fixes from online actions still pending.
+  - Blocking environment fact: `192.168.71.140` responded to ping, but TCP port 6333 was
+    closed at the time of verification, and outbound package/model/API access was also
+    blocked. Therefore sparse backfill, address application, dependency downgrade, and
+    multilingual reranking could not be executed in this session.
+- RAG follow-up repository state at 2026-12-09 02:08:
+  - The metadata enrichment and R1-R4 evaluation work was committed locally as
+    `3f8bda2 feat(rag): add metadata enrichment and R1-R4 evaluation`.
+  - `main` is one commit ahead of `origin/main`, so the RAG commit has not yet been
+    pushed. The remote still points to `e55efd7`.
+  - The issue-remediation follow-up includes sparse-vector support, address extraction
+    tooling, label-review artifacts, dependency/report updates, and the Gaode key
+    removal.
+  - The user established a two-week delivery rule: after each two-week batch is
+    completed and verified, create a focused commit; remote pushes still require an
+    explicit request.
 - Remaining work:
-  - Review the working tree and split the changes into focused commits before pushing.
+  - Commit each verified two-week milestone in a focused change set and do not push
+    without explicit user authorization.
   - Rotate any real credentials that were previously committed; the latest revision no
     longer contains them, but Git history retains earlier values.
   - Populate each local `.env` from its example before starting services with the new
@@ -408,10 +455,17 @@ Outstanding research work:
     seconds without lowering the 78-point quality acceptance threshold.
   - Complete manual itinerary-quality scoring for the formal baseline and compare it
     with the automated Critic threshold.
-  - Finish the three focused commits, verify the staged runtime data is excluded, push
-    `main`, and restart any service stopped for the commit operation.
+  - Keep generated proposals and runtime artifacts out of milestone commits.
   - Continue RAG metadata enrichment and preserve the issue register as the single
     source of truth for defects and verification evidence.
+  - Restore Qdrant port 6333, run `rebuild_sparse_vectors.py --apply`, and verify the
+    missing-sparse count is zero before rerunning R2-R4.
+  - Rotate the previously committed Gaode key, rebuild Python dependencies with
+    `qdrant-client==1.13.2`, and download the configured multilingual reranker.
+  - Run traceable address dry-run and manual review, then apply only approved candidates
+    and rerun the RAG quality audit.
+  - Have an independent reviewer complete the 50-row label review packet and rerun the
+    final RAG experiment before updating thesis results.
 
 ### Session 6: Second daily Codex session archive synchronization
 
@@ -481,6 +535,17 @@ Outstanding research work:
     later baselines and to record the current local-ahead/remote-unchanged state,
     staged runtime database caution, and pending push/service restart.
   - No application source files were modified by this synchronization.
+- Seventh synchronization run, 2026-12-09 02:08 Asia/Shanghai:
+  - Fully reread `AGENTS.md` and the automation memory, then inspected Git history,
+    remote divergence, status, and the latest Session 5 work before editing.
+  - Enumerated active and archived threads. No new project thread appeared and no
+    archived project thread was present.
+  - Sessions 1-4 were unchanged. Session 5 had completed the earlier commit/push
+    workflow and produced the third/fourth-week RAG evaluation and remediation work.
+  - Updated the repository-publish entry from in-progress to completed, recorded the
+    later local RAG commit and unpushed state, and summarized the remaining uncommitted
+    remediation.
+  - No application source files were modified by this synchronization.
 - Remaining work:
   - Continue the daily synchronization in this thread and archive only new or
     materially changed project-session facts.
@@ -507,7 +572,7 @@ The daily update must:
 
 Use Asia/Shanghai time for dates and schedules.
 
-Last session synchronization: 2026-12-08 02:30 Asia/Shanghai
+Last session synchronization: 2026-12-09 02:08 Asia/Shanghai
 
 ## Daily Automation
 
@@ -532,4 +597,4 @@ Run target: heartbeat in thread
 The scheduled job must run in the existing thread. It must not create a separate task
 or conversation for each run.
 
-Last automation run: 2026-12-08 02:30 Asia/Shanghai
+Last automation run: 2026-12-09 02:08 Asia/Shanghai

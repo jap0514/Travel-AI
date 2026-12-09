@@ -12,6 +12,7 @@ import time
 import zlib
 from dataclasses import dataclass
 from datetime import datetime
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
@@ -76,6 +77,8 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=EVALUATION_ROOT / "results",
     )
+    parser.add_argument("--allow-missing-sparse", action="store_true")
+    parser.add_argument("--allow-client-version-mismatch", action="store_true")
     return parser.parse_args()
 
 
@@ -125,6 +128,51 @@ def city_filter(city: str) -> Filter | None:
     return Filter(must=[FieldCondition(key="city", match=MatchValue(value=city))])
 
 
+def validate_qdrant_client_version(
+    expected: str,
+    *,
+    allow_mismatch: bool,
+) -> str:
+    installed = version("qdrant-client")
+    if installed != expected and not allow_mismatch:
+        raise RuntimeError(
+            f"qdrant-client {installed} does not match expected {expected}. "
+            "Rebuild dependencies from requirements.txt or explicitly pass "
+            "--allow-client-version-mismatch."
+        )
+    return installed
+
+
+def audit_sparse_coverage(
+    *,
+    client: QdrantClient,
+    collections: list[str],
+    allow_missing: bool,
+) -> dict[str, dict[str, int]]:
+    report = {}
+    for collection in collections:
+        points, _ = client.scroll(
+            collection_name=collection,
+            limit=10_000,
+            with_payload=False,
+            with_vectors=True,
+        )
+        missing = sum(
+            1
+            for point in points
+            if not isinstance(point.vector, dict) or point.vector.get("text") is None
+        )
+        report[collection] = {"points": len(points), "missing_sparse": missing}
+    missing_total = sum(item["missing_sparse"] for item in report.values())
+    if missing_total and not allow_missing:
+        raise RuntimeError(
+            f"{missing_total} points are missing text sparse vectors. "
+            "Run scripts/rebuild_sparse_vectors.py --apply before evaluating "
+            "BM25/RRF/rerank, or explicitly pass --allow-missing-sparse."
+        )
+    return report
+
+
 def payload_text(payload: dict[str, Any]) -> str:
     return (
         payload.get("content")
@@ -166,7 +214,7 @@ def search_mode(
     query: dict[str, Any],
     client: QdrantClient,
     embedding_model: SentenceTransformer,
-    reranker: CrossEncoder,
+    reranker: CrossEncoder | None,
     candidate_k: int,
     metric_k: int,
 ) -> list[Any]:
@@ -222,6 +270,8 @@ def search_mode(
 
     merged = merge_ranked_collections(per_collection_hits)
     if mode == "rerank":
+        if reranker is None:
+            raise RuntimeError("Rerank mode requires a CrossEncoder model.")
         candidates = merged[:candidate_k]
         pairs = [(query["query"], payload_text(hit.payload or {})) for hit in candidates]
         scores = reranker.predict(pairs) if pairs else []
@@ -246,19 +296,42 @@ def summarize(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         latencies = [float(row["latency_ms"]) for row in mode_rows]
         latencies.sort()
         p95_index = max(0, min(len(latencies) - 1, round(0.95 * len(latencies)) - 1))
-        summary.append({
+        statement: dict[str, Any] = {
             "mode": mode,
             "mode_key": MODE_KEYS[mode],
             "runs": len(mode_rows),
-            "recall_at_1": statistics.mean(row["recall_at_1"] for row in mode_rows),
-            "recall_at_3": statistics.mean(row["recall_at_3"] for row in mode_rows),
-            "recall_at_5": statistics.mean(row["recall_at_5"] for row in mode_rows),
-            "recall_at_10": statistics.mean(row["recall_at_10"] for row in mode_rows),
-            "mrr_at_10": statistics.mean(row["mrr_at_10"] for row in mode_rows),
-            "ndcg_at_10": statistics.mean(row["ndcg_at_10"] for row in mode_rows),
-            "latency_mean_ms": statistics.mean(latencies),
-            "latency_p95_ms": latencies[p95_index],
-        })
+        }
+        metric_fields = (
+            "recall_at_1",
+            "recall_at_3",
+            "recall_at_5",
+            "recall_at_10",
+            "mrr_at_10",
+            "ndcg_at_10",
+        )
+        for field in metric_fields:
+            repeat_means = []
+            for repeat in sorted({int(row["repeat"]) for row in mode_rows}):
+                repeat_rows = [
+                    row for row in mode_rows if int(row["repeat"]) == repeat
+                ]
+                repeat_means.append(statistics.mean(
+                    float(row[field]) for row in repeat_rows
+                ))
+            statement[field] = statistics.mean(repeat_means)
+            statement[f"{field}_std"] = (
+                statistics.stdev(repeat_means)
+                if len(repeat_means) > 1
+                else 0.0
+            )
+        statement["latency_mean_ms"] = statistics.mean(latencies)
+        statement["latency_std_ms"] = (
+            statistics.stdev(latencies)
+            if len(latencies) > 1
+            else 0.0
+        )
+        statement["latency_p95_ms"] = latencies[p95_index]
+        summary.append(statement)
     return summary
 
 
@@ -273,7 +346,10 @@ def main() -> int:
     )
     reranker_name = env.get(
         "RAG_RERANK_MODEL",
-        os.getenv("RAG_RERANK_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2"),
+        os.getenv(
+            "RAG_RERANK_MODEL",
+            "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+        ),
     )
 
     queries = load_jsonl(args.queries)
@@ -282,8 +358,35 @@ def main() -> int:
         queries = queries[: max(0, args.limit)]
 
     client = QdrantClient(host=host, port=port, check_compatibility=False)
+    expected_client = env.get(
+        "QDRANT_CLIENT_TARGET_VERSION",
+        os.getenv("QDRANT_CLIENT_TARGET_VERSION", "1.13.2"),
+    )
+    installed_client = validate_qdrant_client_version(
+        expected_client,
+        allow_mismatch=args.allow_client_version_mismatch,
+    )
+    requested_collections = sorted({
+        collection
+        for query in queries
+        for collection in query["collections"]
+    })
+    sparse_report = audit_sparse_coverage(
+        client=client,
+        collections=requested_collections,
+        allow_missing=args.allow_missing_sparse,
+    )
+    print(json.dumps({
+        "qdrant_client": installed_client,
+        "expected_qdrant_client": expected_client,
+        "sparse_coverage": sparse_report,
+    }, ensure_ascii=False, indent=2))
     embedding_model = SentenceTransformer(embedding_name)
-    reranker = CrossEncoder(reranker_name, device="cpu")
+    reranker = (
+        CrossEncoder(reranker_name, device="cpu")
+        if "rerank" in args.modes
+        else None
+    )
     run_id = datetime.now().strftime("rag-%Y%m%d-%H%M%S")
     rows: list[dict[str, Any]] = []
 

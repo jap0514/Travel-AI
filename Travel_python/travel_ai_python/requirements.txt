@@ -15,7 +15,7 @@
   mem0ai
 
   # ===== 向量数据库与 Embedding =====
-  qdrant-client
+  qdrant-client==1.13.2
   sentence-transformers==5.5.1
 
   # ===== MCP 协议 =====

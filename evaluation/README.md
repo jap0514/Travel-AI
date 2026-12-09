@@ -11,8 +11,11 @@ evaluation/
 ├── audit_system.py              # 服务健康检查和审计报告
 ├── datasets/
 │   ├── queries_v1.jsonl         # 30 条 v0 基线查询
-│   └── rag_sample_queries_v1.jsonl
+│   ├── rag_sample_queries_v1.jsonl
+│   └── rag_label_review.csv     # 独立人工复核包
 ├── metrics.py                   # P50/P95、分组汇总
+├── prepare_rag_label_review.py  # 标签机器审计与人工复核包
+├── analyze_rag_results.py       # mean/std、分类型和失败案例
 ├── reports/
 └── results/
 ```
@@ -53,6 +56,15 @@ python .\scripts\enrich_metadata.py --apply
 # 生成并校验 100 条 RAG 查询与标签
 python ..\..\evaluation\build_rag_dataset.py
 python ..\..\evaluation\validate_rag_dataset.py
+python ..\..\evaluation\prepare_rag_label_review.py
+
+# 回填历史文档缺失的 BM25 稀疏向量
+python .\scripts\rebuild_sparse_vectors.py
+python .\scripts\rebuild_sparse_vectors.py --apply
+
+# 地址回填默认只做 dry-run，不调用模型猜测
+python .\scripts\backfill_attraction_addresses.py
+python .\scripts\backfill_attraction_addresses.py --apply
 
 # 运行 R1-R4，各重复 3 次
 python ..\..\evaluation\run_rag_eval.py --repeats 3
@@ -80,3 +92,6 @@ python ..\..\evaluation\compare_baselines.py `
 
 所有运行结果应记录日期、服务版本、模型和依赖状态。环境阻塞不能被当作模型失败，
 但必须进入审计报告。
+
+`run_rag_eval.py` 默认要求 `qdrant-client==1.13.2`，且参与集合中的文档都必须具有
+`text` 稀疏向量。存在缺失时先运行回填脚本；只有显式传入诊断开关才允许带缺陷继续。

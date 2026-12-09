@@ -1,6 +1,5 @@
 import os
 import sys
-import zlib
 from datetime import datetime
 
 # 确保项目根目录在 sys.path 中，使 app 模块可导入
@@ -9,24 +8,41 @@ _root = os.path.dirname(os.path.dirname(_current))  # travel_ai_python/
 if _root not in sys.path:
     sys.path.insert(0, _root)
 
-from sentence_transformers import SentenceTransformer,CrossEncoder
-from typing import Optional
+from sentence_transformers import SentenceTransformer, CrossEncoder
 from mcp.server.fastmcp import FastMCP
 from qdrant_client import QdrantClient
-from qdrant_client.models import PointStruct, Filter, FieldCondition, MatchValue, Range, SparseVector, Prefetch, FusionQuery
-from typing import Dict, Any, List, Optional
+from qdrant_client.models import (
+    FieldCondition,
+    Filter,
+    FusionQuery,
+    MatchValue,
+    PointStruct,
+    Prefetch,
+    Range,
+    SparseVector,
+)
+from typing import Any, Dict, Optional
 import uuid
 from app.config.logger import logger
+from app.config.settings import settings
+from app.rag.sparse import (
+    build_document_sparse_vector,
+    build_query_sparse_vector,
+)
 
-QDRANT_HOST = os.getenv("QDRANT_HOST", "localhost")
-QDRANT_PORT = int(os.getenv("QDRANT_PORT", 6333))
-EMBEDDING_MODEL = os.getenv("RAG_EMBEDDING_MODEL", "paraphrase-multilingual-MiniLM-L12-v2")
+QDRANT_HOST = settings.QDRANT_HOST
+QDRANT_PORT = settings.QDRANT_PORT
+EMBEDDING_MODEL = settings.RAG_EMBEDDING_MODEL
 
 # ---------- 初始化 ----------
 model = SentenceTransformer(EMBEDDING_MODEL)
 qdrant_client = QdrantClient(host=QDRANT_HOST, port=QDRANT_PORT)
-# 重排序模型
-reranker = CrossEncoder('cross-encoder/ms-marco-MiniLM-L-6-v2', device='cpu')
+# 重排模型默认关闭；只有经过中文评测确认收益后才启用。
+reranker = (
+    CrossEncoder(settings.RAG_RERANK_MODEL, device="cpu")
+    if settings.RAG_RERANK_ENABLED
+    else None
+)
 
 mcp = FastMCP("Qdrant RAG Server", host="0.0.0.0", port=9996)
 
@@ -54,7 +70,7 @@ def _search(
     city: Optional[str] = None,
     limit: int = 5,
     alpha: float = 0.75,          # 向量 vs 关键词权重（0.0~1.0）
-    rerank: bool = True,          # 是否开启重排序
+    rerank: Optional[bool] = None,  # 默认遵循 RAG_RERANK_ENABLED
     rerank_top_k: int = 12        # 先召回多少条再重排序
 ) -> list:
     """
@@ -118,7 +134,8 @@ def _search(
             merged_results = results
 
         # ==================== 4. 重排序 (Reranking) ====================
-        if rerank and len(merged_results) > 3 and reranker is not None:
+        should_rerank = settings.RAG_RERANK_ENABLED if rerank is None else rerank
+        if should_rerank and len(merged_results) > 3 and reranker is not None:
             logger.info(f"开始重排序 Top-{min(rerank_top_k, len(merged_results))} → Top-{limit}")
 
             rerank_pairs = []
@@ -162,34 +179,41 @@ def _search(
 
 
 def _compute_query_sparse(query: str) -> dict:
-    """
-    计算查询文本的 BM25 sparse vector
-    与 init_qdrant_rag.py 中的 tokenize 和 BM25 算法保持一致
-    """
-    import math
+    """Compute the shared query sparse vector representation."""
+    return build_query_sparse_vector(query).as_dict()
 
-    def tokenize(text: str) -> list:
-        tokens = []
-        for i in range(len(text)):
-            tokens.append(text[i])
-        for i in range(len(text) - 1):
-            tokens.append(text[i:i+2])
-        return tokens
 
-    tokens = tokenize(query)
-    # 返回与 Qdrant sparse vector 格式一致的 dict
-    # 注意：这里只返回 indices/values，BM25 score 作为 values
-    # 由于我们没有全局 doc_freqs，这里简化为 term frequency 作为 score
-    tf = {}
-    for t in tokens:
-        tf[t] = tf.get(t, 0) + 1
+def _payload_text(payload: dict[str, Any]) -> str:
+    return str(
+        payload.get("embedding_text")
+        or payload.get("content")
+        or payload.get("history")
+        or payload.get("highlights")
+        or ""
+    )
 
-    # 取 top 64 个 term
-    sorted_terms = sorted(tf.items(), key=lambda x: x[1], reverse=True)[:64]
-    indices = [zlib.crc32(t.encode()) % 100000 for t, _ in sorted_terms]
-    values = [float(s) for _, s in sorted_terms]
 
-    return {"indices": indices, "values": values}
+def _build_collection_sparse_vector(
+    collection: str,
+    text: str,
+    *,
+    exclude_point_id: Optional[str] = None,
+) -> SparseVector:
+    points, _ = qdrant_client.scroll(
+        collection_name=collection,
+        limit=10_000,
+        with_payload=True,
+        with_vectors=False,
+    )
+    corpus_texts = [
+        _payload_text(point.payload or {})
+        for point in points
+        if str(point.id) != str(exclude_point_id)
+    ]
+    corpus_texts = [item for item in corpus_texts if item.strip()]
+    corpus_texts.append(text)
+    sparse = build_document_sparse_vector(text, corpus_texts)
+    return SparseVector(indices=sparse.indices, values=sparse.values)
 
 
 
@@ -272,9 +296,13 @@ def add_knowledge(
     if "update_time" not in payload:
         payload["update_time"] = now_iso
 
-    # 生成向量
+    # 生成稠密与稀疏向量
     try:
-        vector = model.encode(payload["embedding_text"]).tolist()
+        dense_vector = model.encode(payload["embedding_text"]).tolist()
+        sparse_vector = _build_collection_sparse_vector(
+            collection,
+            payload["embedding_text"],
+        )
     except Exception as e:
         return f"生成向量失败: {str(e)}"
 
@@ -285,7 +313,7 @@ def add_knowledge(
     # 构建 PointStruct
     point = PointStruct(
         id=point_id,
-        vector=vector,
+        vector={"": dense_vector, "text": sparse_vector},
         payload=payload
     )
 
@@ -321,7 +349,7 @@ def update_knowledge(
         points = qdrant_client.retrieve(
             collection_name=collection,
             ids=[point_id],
-            with_payload=True
+            with_payload=True,
         )
         if not points:
             return f"未找到 ID 为 {point_id} 的数据"
@@ -334,17 +362,25 @@ def update_knowledge(
     new_payload["create_time"] = old_payload.get("create_time", datetime.now().isoformat())
     new_payload["update_time"] = datetime.now().isoformat()  # 强制更新
 
-    # 如果 embedding_text 有变化，重新生成向量
-    if "embedding_text" in updated_payload:
-        try:
-            vector = model.encode(new_payload["embedding_text"]).tolist()
-        except Exception as e:
-            return f"重新生成向量失败: {str(e)}"
-    else:
-        # 向量不变，但仍需获取原向量
-        vector = points[0].vector
+    embedding_text = _payload_text(new_payload)
+    if not embedding_text:
+        return "payload 中缺少可用于生成向量的 embedding_text/content 字段。"
 
-    point = PointStruct(id=point_id, vector=vector, payload=new_payload)
+    try:
+        dense_vector = model.encode(embedding_text).tolist()
+        sparse_vector = _build_collection_sparse_vector(
+            collection,
+            embedding_text,
+            exclude_point_id=str(point_id),
+        )
+    except Exception as e:
+        return f"重新生成向量失败: {str(e)}"
+
+    point = PointStruct(
+        id=point_id,
+        vector={"": dense_vector, "text": sparse_vector},
+        payload=new_payload,
+    )
     try:
         qdrant_client.upsert(collection_name=collection, points=[point])
         return f"✅ 成功更新 {knowledge_type}，ID: {point_id}"
